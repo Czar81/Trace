@@ -460,10 +460,13 @@ export const ReportsScreen = ({ navigation }: Props) => {
           <Text style={styles.layoutToggleText}>{editingLayout ? t('reports.customizeClose') : t('reports.customizeOpen')}</Text>
         </TouchableOpacity>
 
+        {/* The draggable list must be a direct child of the scroll content: its drag offset is read from its own layout y. */}
         {editingLayout && (
-          <View style={styles.card}>
+          <>
             <Text style={styles.dragHint}>{t('reports.dragHint')}</Text>
             <NestableDraggableFlatList
+              containerStyle={styles.layoutListCard}
+              contentContainerStyle={styles.layoutListContent}
               data={layout}
               keyExtractor={item => item.id}
               onDragEnd={({ data }) => applyLayout(data)}
@@ -511,10 +514,10 @@ export const ReportsScreen = ({ navigation }: Props) => {
                 );
               }}
             />
-            <TouchableOpacity style={styles.resetBtn} onPress={resetLayout} activeOpacity={0.8} accessibilityRole="button">
+            <TouchableOpacity style={[styles.resetBtn, styles.layoutResetBtn]} onPress={resetLayout} activeOpacity={0.8} accessibilityRole="button">
               <Text style={styles.resetBtnText}>{t('reports.reset')}</Text>
             </TouchableOpacity>
-          </View>
+          </>
         )}
 
         {layout.filter(item => item.visible).map(item => (

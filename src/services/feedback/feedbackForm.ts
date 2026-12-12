@@ -65,7 +65,7 @@ export interface FeedbackInput {
   email: string;
   version: string;
   device: string;
-  /** Pre-built `key: value` lines, empty when the user turned technical info off. */
+  /** Pre-built `key: value` lines with device and usage info; always sent. */
   tech: string;
 }
 

@@ -48,6 +48,25 @@ export function computeEnvelopeBalances(
   return map;
 }
 
+/**
+ * What a 'gasto' envelope has spent in the current period: its own non-archived expenses, with the
+ * same cutoff as the balance. Unlike -balance, income or transfers into the envelope don't hide it.
+ */
+export function computeEnvelopeSpent(
+  envelopeId: string,
+  transactions: Transaction[],
+  now: Date = new Date()
+): number {
+  const cutoffPeriodStart = getCutoffPeriodStart(now);
+  let spent = 0;
+  for (const t of transactions) {
+    if (t.isArchived || t.envelopeId !== envelopeId || t.type !== 'expense') continue;
+    if (new Date(t.date) < cutoffPeriodStart) continue;
+    spent += t.amount;
+  }
+  return roundMoney(spent);
+}
+
 /** Balance of a single envelope; same formula as computeEnvelopeBalances. */
 export function calculateEnvelopeBalance(
   envelopeId: string,

@@ -10,6 +10,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppData } from '../../context/ExpenseContext';
+import { computeEnvelopeSpent } from '../../domain/budget/balance';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Edit2 from 'lucide-react-native/icons/pen';
@@ -378,7 +379,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                 {/* The complement of the big figure below: spent for budgets, paid for debts, missing for goals. */}
                 <Text style={styles.budgetAmount}>
                   {formatAmount(
-                    type === 'gasto' ? Math.max(0, -balance) : Math.abs(type === 'deuda' ? balance : (envelope.limit - balance)),
+                    type === 'gasto' ? computeEnvelopeSpent(envelopeId, transactions) : Math.abs(type === 'deuda' ? balance : (envelope.limit - balance)),
                     envelope.currency
                   )}
                 </Text>

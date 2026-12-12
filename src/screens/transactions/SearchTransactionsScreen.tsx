@@ -41,6 +41,7 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
   const [maxAmountStr, setMaxAmountStr] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const categoryOptions = [
     { label: t('search.allCategories'), value: '' },
@@ -79,6 +80,8 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
   const sections = useMemo(() => groupTransactionsByDay(results, locale), [results, locale]);
 
   const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
     try {
       await exportTransactionsCsv(
         buildTransactionsCsv(results, { envelopes, categories, incomeCategories, paymentMethods, t })
@@ -86,6 +89,8 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
     } catch (e) {
       console.error('Error exporting transactions:', e);
       setExportFailed(true);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -211,6 +216,8 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
           {results.length > 0 && (
             <TouchableOpacity
               onPress={handleExport}
+              disabled={exporting}
+              accessibilityState={{ disabled: exporting, busy: exporting }}
               style={styles.exportBtn}
               accessibilityRole="button"
               accessibilityLabel={t('search.exportCsvLabel', { count: results.length })}

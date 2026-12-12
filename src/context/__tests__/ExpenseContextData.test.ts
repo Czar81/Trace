@@ -250,3 +250,23 @@ describe('deleteEnvelope', () => {
     expect(result.current.recurringTemplates).toEqual([]);
   });
 });
+
+describe('updateTransfer', () => {
+  it('saves notes and lets a transfer into a deleted envelope be edited without a destination', async () => {
+    await AsyncStorage.setItem('@trace_envelopes', JSON.stringify([envelope({ id: 'a' })]));
+    const date = new Date().toISOString();
+    await AsyncStorage.setItem('@trace_transactions', JSON.stringify([
+      { id: 't1', envelopeId: 'a', type: 'transfer', amount: 100, description: 'x', date, isArchived: false },
+    ]));
+
+    const { result } = await renderHook(() => useAppData(), { wrapper });
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+    let response: any;
+    await act(async () => { response = await result.current.updateTransfer('t1', { amount: 80, notes: 'arreglado' }); });
+
+    expect(response).toEqual({ success: true });
+    expect(result.current.transactions[0]).toMatchObject({ amount: 80, notes: 'arreglado', type: 'transfer' });
+    expect(result.current.transactions[0].toEnvelopeId).toBeUndefined();
+  });
+});

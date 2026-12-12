@@ -44,20 +44,22 @@ describe('selectTransactionsForExport', () => {
     tx('thisMonth', new Date(2026, 11, 3)),
     tx('archived', new Date(2026, 11, 1), true),
     tx('twoMonthsAgo', new Date(2026, 9, 15)),
+    tx('laterThisMonth', new Date(2026, 11, 28)),
+    tx('nextMonth', new Date(2027, 0, 2)),
   ];
 
   it('keeps the period and skips archived ones by default, newest first', () => {
     const ids = selectTransactionsForExport(all, { period: 'last-3-months', includeArchived: false }, now).map(t => t.id);
-    expect(ids).toEqual(['thisMonth', 'twoMonthsAgo']);
+    expect(ids).toEqual(['laterThisMonth', 'thisMonth', 'twoMonthsAgo']);
   });
 
   it('includes the history when asked', () => {
     const ids = selectTransactionsForExport(all, { period: 'current-month', includeArchived: true }, now).map(t => t.id);
-    expect(ids).toEqual(['thisMonth', 'archived']);
+    expect(ids).toEqual(['laterThisMonth', 'thisMonth', 'archived']);
   });
 
   it('exports everything for all-time', () => {
-    expect(selectTransactionsForExport(all, { period: 'all-time', includeArchived: true }, now)).toHaveLength(4);
+    expect(selectTransactionsForExport(all, { period: 'all-time', includeArchived: true }, now)).toHaveLength(6);
   });
 
   it('marks archived rows in the CSV', () => {

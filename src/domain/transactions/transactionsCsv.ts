@@ -76,7 +76,9 @@ export const selectTransactionsForExport = (
   { period, includeArchived }: ExportSelection,
   now: Date = new Date()
 ): Transaction[] => {
-  const range = resolvePeriodRange(period, now);
+  // Unlike reports, the export runs to the end of the month, so transactions already entered for later dates are included.
+  const resolved = resolvePeriodRange(period, now);
+  const range = resolved && { start: resolved.start, end: new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999) };
   return transactions
     .filter(tx => {
       if (tx.isArchived && !includeArchived) return false;

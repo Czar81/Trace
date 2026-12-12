@@ -30,6 +30,8 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
   const { envelopeId, transaction } = route.params ?? {};
   const { envelopes, addTransfer, updateTransfer, getEnvelopeBalance, formatAmount } = useAppData();
   const isEditing = !!transaction;
+  /** Editing a transfer whose destination envelope was deleted: it may stay without one. */
+  const hasDeletedDestination = isEditing && !transaction?.toEnvelopeId;
 
   const [sourceId, setSourceId] = useState(transaction?.envelopeId ?? envelopeId ?? '');
   const [destinationId, setDestinationId] = useState(transaction?.toEnvelopeId ?? '');
@@ -60,7 +62,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
       setError(t('transfer.invalidAmount'));
       return;
     }
-    if (!sourceId || !destinationId) {
+    if (!sourceId || (!destinationId && !hasDeletedDestination)) {
       setError(t('transfer.selectBoth'));
       return;
     }
@@ -76,7 +78,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
     const result = isEditing
       ? await updateTransfer(transaction!.id, {
           envelopeId: sourceId,
-          toEnvelopeId: destinationId,
+          toEnvelopeId: destinationId || undefined,
           amount: parsedAmount,
           description: description.trim() || t('transfer.defaultDescription'),
           notes: notes.trim() || undefined,
@@ -134,7 +136,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
             options={destinationOptions}
             value={destinationId}
             onSelect={setDestinationId}
-            placeholder={sourceId ? t('transfer.destinationPlaceholder') : t('transfer.selectSourceFirst')}
+            placeholder={hasDeletedDestination ? t('common.deletedEnvelope') : sourceId ? t('transfer.destinationPlaceholder') : t('transfer.selectSourceFirst')}
           />
 
           <CurrencyInput
