@@ -11,6 +11,7 @@ test('reports open with seeded data', async ({ page }) => {
   await page.goto('/');
 
   await openMenuItem(page, 'Reportes');
-  await expect(page.getByText('Reportes').first()).toBeVisible();
-  await expect(page.getByText(/Comida/).first()).toBeVisible();
+  // The envelopes screen stays mounted (hidden) under the stack, so only look at visible text.
+  await expect(page.getByText('Reportes').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('Comida').filter({ visible: true }).first()).toBeVisible();
 });
