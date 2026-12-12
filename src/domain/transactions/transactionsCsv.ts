@@ -1,5 +1,6 @@
 import { Envelope, PaymentMethod, Transaction, TransactionCategory } from '../../types';
 import { TranslateFn } from '../../i18n';
+import { resolvePeriodRange } from '../reports/reports';
 
 const BOM = '﻿';
 
@@ -35,7 +36,7 @@ export const buildTransactionsCsv = (
   const categoryById = new Map([...categories, ...incomeCategories].map(c => [c.id, c]));
   const methodById = new Map(paymentMethods.map(pm => [pm.id, pm]));
 
-  const header = ['date', 'type', 'amount', 'currency', 'envelope', 'category', 'payment_method', 'description', 'notes'];
+  const header = ['date', 'type', 'amount', 'currency', 'envelope', 'category', 'payment_method', 'description', 'notes', 'archived'];
   const rows = transactions.map(tx => {
     const envelope = envelopeById.get(tx.envelopeId);
     const envelopeName =
@@ -52,8 +53,36 @@ export const buildTransactionsCsv = (
       csvField(tx.paymentMethodId ? methodById.get(tx.paymentMethodId)?.name ?? '' : ''),
       csvField(tx.description),
       csvField(tx.notes ?? ''),
+      csvField(tx.isArchived ? 'yes' : 'no', false),
     ].join(',');
   });
 
   return BOM + [header.join(','), ...rows].join('\r\n') + '\r\n';
+};
+
+export type CsvExportPeriod = 'current-month' | 'last-3-months' | 'last-6-months' | 'all-time';
+
+export const CSV_EXPORT_PERIODS: CsvExportPeriod[] = ['current-month', 'last-3-months', 'last-6-months', 'all-time'];
+
+interface ExportSelection {
+  period: CsvExportPeriod;
+  /** Also include transactions moved to the history by a reset. */
+  includeArchived: boolean;
+}
+
+/** Transactions to put in a full CSV export, newest first. */
+export const selectTransactionsForExport = (
+  transactions: Transaction[],
+  { period, includeArchived }: ExportSelection,
+  now: Date = new Date()
+): Transaction[] => {
+  const range = resolvePeriodRange(period, now);
+  return transactions
+    .filter(tx => {
+      if (tx.isArchived && !includeArchived) return false;
+      if (!range) return true;
+      const date = new Date(tx.date);
+      return date >= range.start && date <= range.end;
+    })
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 };

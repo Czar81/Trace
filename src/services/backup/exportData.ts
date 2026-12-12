@@ -1,5 +1,6 @@
 import { documentDirectory, writeAsStringAsync, readDirectoryAsync, deleteAsync, EncodingType } from 'expo-file-system/legacy';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
+import { Platform } from 'react-native';
 import { Envelope, Transaction, PaymentMethod, TransactionCategory, AppSettings, RecurringTransactionTemplate } from '../../types';
 
 /** Everything a full backup carries, shared by manual export and automatic backups. */
@@ -63,6 +64,18 @@ const pruneManualExports = async (keepName: string) => {
   }
 };
 
+/** The web build has no file system or share sheet: hand the browser a download instead. */
+const downloadInBrowser = (content: string, filename: string, mimeType: string) => {
+  const url = URL.createObjectURL(new Blob([content], { type: `${mimeType};charset=utf-8` }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+};
+
 /**
  * Writes a full JSON backup and opens the share sheet for it. Rejects when the
  * file can't be written or shared, so the caller can report the failure.
@@ -70,6 +83,10 @@ const pruneManualExports = async (keepName: string) => {
 export const exportBackupJson = async (data: BackupData): Promise<void> => {
   const jsonString = buildFullBackupJson(data);
   const filename = `${MANUAL_EXPORT_PREFIX}${Date.now()}.json`;
+  if (Platform.OS === 'web') {
+    downloadInBrowser(jsonString, filename, 'application/json');
+    return;
+  }
   const uri = documentDirectory + filename;
 
   await writeAsStringAsync(uri, jsonString, { encoding: EncodingType.UTF8 });
@@ -83,9 +100,13 @@ export const exportBackupJson = async (data: BackupData): Promise<void> => {
 
 export const TRANSACTIONS_EXPORT_PREFIX = 'trace_transactions_';
 
-/** Writes a transactions CSV and opens the share sheet for it. Rejects if it can't be written or shared. */
+/** Writes a transactions CSV and opens the share sheet for it (a download on web). Rejects if it can't be written or shared. */
 export const exportTransactionsCsv = async (csv: string): Promise<void> => {
   const filename = `${TRANSACTIONS_EXPORT_PREFIX}${Date.now()}.csv`;
+  if (Platform.OS === 'web') {
+    downloadInBrowser(csv, filename, 'text/csv');
+    return;
+  }
   const uri = documentDirectory + filename;
 
   await writeAsStringAsync(uri, csv, { encoding: EncodingType.UTF8 });

@@ -13,7 +13,9 @@ import Share2 from 'lucide-react-native/icons/share-2';
 import FolderOpen from 'lucide-react-native/icons/folder-open';
 import X from 'lucide-react-native/icons/x';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
-import { exportBackupJson } from '../../services/backup/exportData';
+import { exportBackupJson, exportTransactionsCsv } from '../../services/backup/exportData';
+import { buildTransactionsCsv, CsvExportPeriod, CSV_EXPORT_PERIODS, selectTransactionsForExport } from '../../domain/transactions/transactionsCsv';
+import { TranslationKey } from '../../i18n';
 import { getLatestAutomaticBackupUri, AUTO_BACKUP_INTERVAL_OPTIONS, canUseBackupFolder, pickBackupFolder, backupFolderLabel } from '../../services/backup/autoBackup';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
@@ -26,6 +28,13 @@ import { makeStyles } from './SettingsScreen.styles';
 import { ThemedSwitch } from '../../components/forms/ThemedSwitch';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BackupSettings'>;
+
+const PERIOD_LABELS: Record<CsvExportPeriod, TranslationKey> = {
+  'current-month': 'settings.exportCsvMonth',
+  'last-3-months': 'settings.exportCsv3',
+  'last-6-months': 'settings.exportCsv6',
+  'all-time': 'settings.exportCsvAll',
+};
 
 export const BackupSettingsScreen = ({ navigation }: Props) => {
   const { colors } = useTheme();
@@ -40,6 +49,14 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
   const [showInfoDialog, setShowInfoDialog] = useState(false);
   const [infoDialogTitle, setInfoDialogTitle] = useState('');
   const [infoDialogMessage, setInfoDialogMessage] = useState('');
+  const [csvPeriod, setCsvPeriod] = useState<CsvExportPeriod>('current-month');
+  const [csvIncludeArchived, setCsvIncludeArchived] = useState(false);
+  const [csvExporting, setCsvExporting] = useState(false);
+
+  const csvTransactions = useMemo(
+    () => selectTransactionsForExport(transactions, { period: csvPeriod, includeArchived: csvIncludeArchived }),
+    [transactions, csvPeriod, csvIncludeArchived]
+  );
 
   const showInfo = (title: string, message: string) => {
     setInfoDialogTitle(title);
@@ -64,6 +81,23 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
       showInfo(t('settings.exportTitle'), t('settings.exportFailed'));
     }
   };
+
+  const handleExportCsv = async () => {
+    if (csvTransactions.length === 0 || csvExporting) return;
+    setCsvExporting(true);
+    try {
+      await exportTransactionsCsv(buildTransactionsCsv(csvTransactions, { envelopes, categories, incomeCategories, paymentMethods, t }));
+    } catch (e) {
+      console.error('Error exporting transactions:', e);
+      showInfo(t('search.exportTitle'), t('search.exportFailed'));
+    } finally {
+      setCsvExporting(false);
+    }
+  };
+
+  const csvButtonLabel = csvTransactions.length === 0
+    ? t('settings.exportCsvEmpty')
+    : t(csvTransactions.length === 1 ? 'settings.exportCsvButtonOne' : 'settings.exportCsvButtonOther', { count: csvTransactions.length });
 
   const handleShareLatestBackup = async () => {
     const uri = await getLatestAutomaticBackupUri();
@@ -98,7 +132,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('ImportBankCsv')}
           activeOpacity={0.8}
@@ -112,7 +146,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={handleImport}
           activeOpacity={0.8}
@@ -126,7 +160,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={handleExport}
           activeOpacity={0.8}
@@ -141,6 +175,65 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
         </TouchableOpacity>
 
         <View style={styles.reminderCard}>
+          <View style={[styles.reminderRow, styles.csvHeaderRow]}>
+            <View style={styles.menuIconWrapper}>
+              <FileSpreadsheet color={colors.white} size={18} />
+            </View>
+            <View style={styles.menuTextWrapper}>
+              <Text style={styles.menuTitle} accessibilityRole="header">{t('settings.exportCsv')}</Text>
+              <Text style={styles.menuSubtitle}>{t('settings.exportCsvSubtitle')}</Text>
+            </View>
+          </View>
+          <View style={[styles.reminderRow, styles.reminderRowStacked, styles.csvPeriodRow]}>
+            <Text style={styles.leadDaysLabel}>{t('settings.exportCsvPeriod')}</Text>
+            <View style={[styles.stepper, styles.stepperFull]} accessibilityRole="radiogroup" accessibilityLabel={t('settings.exportCsvPeriod')}>
+              {CSV_EXPORT_PERIODS.map(period => {
+                const selected = csvPeriod === period;
+                return (
+                  <TouchableOpacity
+                    key={period}
+                    style={[styles.intervalChip, styles.csvPeriodChip, selected && styles.intervalChipActive]}
+                    onPress={() => setCsvPeriod(period)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: selected }}
+                  >
+                    <Text style={[styles.stepperValue, selected && styles.intervalChipTextActive]} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+                      {t(PERIOD_LABELS[period])}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+          <View style={styles.reminderDivider} />
+          <View style={styles.reminderRow}>
+            <View style={styles.toggleTextWrapper}>
+              <Text style={styles.leadDaysLabel}>{t('settings.exportCsvArchived')}</Text>
+              <Text style={styles.menuSubtitle}>{t('settings.exportCsvArchivedSubtitle')}</Text>
+            </View>
+            <ThemedSwitch
+              value={csvIncludeArchived}
+              onValueChange={setCsvIncludeArchived}
+              accessibilityLabel={t('settings.exportCsvArchived')}
+            />
+          </View>
+          <View style={styles.csvActionWrapper}>
+            <TouchableOpacity
+              style={[styles.csvButton, csvTransactions.length === 0 && styles.csvButtonDisabled]}
+              onPress={handleExportCsv}
+              disabled={csvTransactions.length === 0 || csvExporting}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: csvTransactions.length === 0 || csvExporting, busy: csvExporting }}
+              testID="export-csv-button"
+            >
+              {csvTransactions.length > 0 && <Download color={colors.onAccent} size={18} />}
+              <Text style={[styles.csvButtonText, csvTransactions.length === 0 && styles.csvButtonTextDisabled]}>{csvButtonLabel}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.reminderCard}>
           <View style={styles.reminderRow}>
             <View style={styles.toggleTextWrapper}>
               <Text style={styles.menuTitle}>{t('settings.autoBackups')}</Text>
@@ -150,7 +243,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
                   : t('settings.autoBackupsOff')}
               </Text>
             </View>
-            <ThemedSwitch
+            <ThemedSwitch accessibilityLabel={t('settings.autoBackups')}
               value={autoBackup.enabled}
               onValueChange={(value) => updateAutoBackup({ enabled: value })}
             />
@@ -178,7 +271,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
               {canUseBackupFolder && (
                 <>
                   <View style={styles.reminderDivider} />
-                  <TouchableOpacity style={styles.reminderRow} onPress={handlePickBackupFolder} activeOpacity={0.8}>
+                  <TouchableOpacity accessibilityRole="button" style={styles.reminderRow} onPress={handlePickBackupFolder} activeOpacity={0.8}>
                     <View style={styles.toggleTextWrapper}>
                       <Text style={styles.leadDaysLabel}>{t('settings.backupFolder')}</Text>
                       <Text style={styles.menuSubtitle}>
@@ -191,6 +284,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
                       <TouchableOpacity
                         onPress={() => updateAutoBackup({ folderUri: null })}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityRole="button"
                         accessibilityLabel={t('settings.backupFolderRemove')}
                       >
                         <X color={colors.secondaryText} size={18} />
@@ -202,7 +296,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
                 </>
               )}
               <View style={styles.reminderDivider} />
-              <TouchableOpacity style={styles.reminderRow} onPress={handleShareLatestBackup} activeOpacity={0.8}>
+              <TouchableOpacity accessibilityRole="button" style={styles.reminderRow} onPress={handleShareLatestBackup} activeOpacity={0.8}>
                 <View style={styles.toggleTextWrapper}>
                   <Text style={styles.leadDaysLabel}>
                     {autoBackup.lastSuccessAt
@@ -227,7 +321,7 @@ export const BackupSettingsScreen = ({ navigation }: Props) => {
 
         <SettingsSectionHeader icon={<TriangleAlert color={colors.red} size={14} />} title={t('settings.dangerZone')} danger />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => setShowResetConfirm(true)}
           activeOpacity={0.8}
