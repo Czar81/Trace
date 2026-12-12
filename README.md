@@ -22,13 +22,14 @@
 - **Split expenses** into several parts, with a one-tap "Split into equal parts" button.
 - **Recurring transactions** (including weekly and biweekly) that catch up on missed periods when you open the app.
 - **Notes and receipt photos** on any transaction.
-- **Search** with filters by date, category, payment method and more.
+- **Search** with filters by date, category, payment method and more, and export the results to CSV.
+- **Frequent concepts**: suggestions while you type a description, prefilling amount, category and payment method.
 - **Bank CSV import** to bring in statements.
 - Custom categories and payment methods, and manual dates.
 
 ### Reports and data
-- **Reports** per currency, with reorderable sections.
-- **CSV export** to share via WhatsApp, email or the cloud.
+- **Reports** per currency, with reorderable sections, income vs. expenses and savings rate.
+- **CSV export** of your transactions by period (this month, 3 or 6 months, or everything, optionally with history) to open in Excel or Google Sheets.
 - **Backups**: manual export/import and optional automatic backups, including recurring templates.
 - **Smart reset**: reset envelopes one by one or all at once, moving data to the history.
 
@@ -38,6 +39,7 @@
 - **Bill reminders** through local notifications.
 - **Languages**: Spanish and English.
 - Smooth native animations, swipe-to-delete and haptic feedback.
+- **Accessibility**: screen reader labels and roles (TalkBack/VoiceOver), reorder envelopes without dragging, 44 pt touch targets, large text support and contrast checked in every theme.
 
 ---
 
