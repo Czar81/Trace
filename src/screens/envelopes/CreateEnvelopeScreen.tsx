@@ -171,7 +171,7 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
         </View>
 
         <Text style={styles.label}>{t('envelope.name')}</Text>
-        <TextInput
+        <TextInput accessibilityLabel={t('envelope.name')}
           style={styles.input}
           value={name}
           onChangeText={setName}
@@ -218,6 +218,13 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
             </Text>
           </View>
           <ThemedSwitch
+            accessibilityLabel={
+              envelopeType === 'gasto'
+                ? t('envelope.unlimitedExpense')
+                : envelopeType === 'deuda'
+                ? t('envelope.unlimitedDebt')
+                : t('envelope.unlimitedSavings')
+            }
             value={isUnlimited}
             onValueChange={(value) => { setIsUnlimited(value); if (value) setLimitError(''); }}
           />
@@ -232,7 +239,7 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
               onChange={setGoalDeadline}
             />
             {goalDeadline ? (
-              <TouchableOpacity onPress={() => setGoalDeadline(undefined)}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setGoalDeadline(undefined)}>
                 <Text style={styles.clearDeadline}>{t('envelope.goalDeadlineClear')}</Text>
               </TouchableOpacity>
             ) : null}
@@ -245,7 +252,7 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
 
             <Text style={styles.label}>{t('envelope.interestRate')}</Text>
             <View style={styles.percentRow}>
-              <TextInput
+              <TextInput accessibilityLabel={t('envelope.interestRate')}
                 style={[styles.input, styles.percentInput]}
                 value={interestRateStr}
                 onChangeText={setInterestRateStr}

@@ -79,8 +79,10 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
     <View style={styles.wrapper}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={styles.inputRow}>
-        <Text style={styles.symbol}>{symbol}</Text>
+        <Text style={styles.symbol} maxFontSizeMultiplier={1.5} importantForAccessibility="no" accessibilityElementsHidden>{symbol}</Text>
         <TextInput
+          accessibilityLabel={label ? `${label} (${currency})` : currency}
+          maxFontSizeMultiplier={1.5}
           {...rest}
           value={display}
           onChangeText={handleChange}

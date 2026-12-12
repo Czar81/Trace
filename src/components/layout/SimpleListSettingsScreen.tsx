@@ -90,6 +90,7 @@ const ListSection: React.FC<ListSectionConfig & { onRequestDelete: (p: PendingDe
           value={newItemName}
           onChangeText={setNewItemName}
           placeholder={addPlaceholder}
+          accessibilityLabel={addSectionTitle}
           placeholderTextColor={colors.secondaryText}
           onSubmitEditing={handleAdd}
           returnKeyType="done"

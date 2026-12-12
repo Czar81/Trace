@@ -60,7 +60,7 @@ export const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   monthCellText: { color: colors.secondaryText, fontSize: FONT_SIZE.lg },
   monthCellTextActive: { color: colors.onAccent, fontWeight: '700' },
   pagination: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACING.sm, paddingVertical: 14 },
-  pageBtn: { minWidth: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardBg },
+  pageBtn: { minWidth: 40, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardBg },
   pageBtnActive: { backgroundColor: colors.green },
   pageBtnText: { color: colors.secondaryText, fontSize: FONT_SIZE.md, fontWeight: '600' },
   pageBtnTextActive: { color: colors.onAccent },

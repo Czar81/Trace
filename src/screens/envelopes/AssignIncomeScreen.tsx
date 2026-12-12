@@ -108,7 +108,7 @@ export const AssignIncomeScreen = ({ navigation }: Props) => {
           />
 
           <Text style={styles.label}>{t('common.description')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('common.description')}
             style={styles.input}
             value={description}
             onChangeText={setDescription}
@@ -152,6 +152,7 @@ export const AssignIncomeScreen = ({ navigation }: Props) => {
                   style={styles.rowInput}
                   value={amounts[e.id] ?? ''}
                   onChangeText={(v) => setAmount(e.id, v.replace(/[^0-9.]/g, ''))}
+                  accessibilityLabel={t('a11y.amountFor', { name: e.name })}
                   placeholder="0"
                   placeholderTextColor={colors.secondaryText}
                   keyboardType="numeric"

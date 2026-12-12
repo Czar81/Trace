@@ -114,7 +114,7 @@ export const ImportBankCsvScreen = ({ navigation }: Props) => {
       <ScrollView contentContainerStyle={styles.form}>
         <Text style={styles.hint}>{t('bankCsv.hint')}</Text>
 
-        <TouchableOpacity style={styles.pickBtn} onPress={pickFile} activeOpacity={0.8}>
+        <TouchableOpacity accessibilityRole="button" style={styles.pickBtn} onPress={pickFile} activeOpacity={0.8}>
           <FileText color={colors.white} size={20} />
           <Text style={styles.pickText}>{fileName || t('bankCsv.pick')}</Text>
         </TouchableOpacity>
@@ -133,7 +133,7 @@ export const ImportBankCsvScreen = ({ navigation }: Props) => {
                 <Text style={styles.toggleLabel}>{t('bankCsv.invert')}</Text>
                 <Text style={styles.toggleHint}>{t('bankCsv.invertHint')}</Text>
               </View>
-              <ThemedSwitch value={invertSigns} onValueChange={setInvertSigns} />
+              <ThemedSwitch value={invertSigns} onValueChange={setInvertSigns} accessibilityLabel={t('bankCsv.invert')} />
             </View>
 
             <Dropdown
@@ -157,7 +157,7 @@ export const ImportBankCsvScreen = ({ navigation }: Props) => {
               </View>
             ) : null}
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[styles.importBtn, (!plan || plan.toAdd.length === 0) && { opacity: 0.4 }]}
               disabled={!plan || plan.toAdd.length === 0}
               onPress={handleImport}

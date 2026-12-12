@@ -258,7 +258,7 @@ export const CreateRecurringTransactionScreen = ({ route, navigation }: Props) =
           {(frequency === 'monthly' || frequency === 'annual') && (
             <>
               <Text style={styles.fieldLabel}>{t('recurring.dayOfMonth')}</Text>
-              <TouchableOpacity style={styles.dayField} onPress={() => setShowDaySheet(true)} activeOpacity={0.8}>
+              <TouchableOpacity accessibilityRole="button" style={styles.dayField} onPress={() => setShowDaySheet(true)} activeOpacity={0.8}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.dayFieldText, !selectedDay && { color: colors.secondaryText }]}>
                     {selectedDay ? t('cadence.monthly', { day: selectedDay }) : t('recurring.selectDay')}
@@ -295,7 +295,7 @@ export const CreateRecurringTransactionScreen = ({ route, navigation }: Props) =
 
           {/* ── Description ── */}
           <Text style={styles.label}>{t('common.description')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('common.description')}
             style={styles.input}
             value={description}
             onChangeText={setDescription}

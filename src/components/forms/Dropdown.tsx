@@ -107,6 +107,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
               onChangeText={setSearch}
               placeholder={t('common.search')}
               placeholderTextColor={colors.secondaryText}
+              accessibilityLabel={t('common.search')}
               autoFocus
             />
           )}

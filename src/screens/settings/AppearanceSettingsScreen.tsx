@@ -34,7 +34,7 @@ export const AppearanceSettingsScreen = ({ navigation }: Props) => {
         {themeList.map((theme) => {
           const selected = theme.id === themeId;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={theme.id}
               style={[styles.themeCard, selected && styles.themeCardSelected]}
               onPress={() => setThemeId(theme.id)}

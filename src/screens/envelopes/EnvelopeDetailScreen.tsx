@@ -394,7 +394,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
           }
 
           <View style={styles.availableWrapper}>
-            <Text style={[styles.availableAmount, { color: textColor }]}>
+            <Text style={[styles.availableAmount, { color: textColor }]} maxFontSizeMultiplier={1.5}>
               {formatAmount(Math.abs(remaining), envelope.currency)}
             </Text>
             <Text style={styles.availableLabel}>
@@ -460,7 +460,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
           <HelpButton title="help.detail.title" body="help.detail.body" style={{ marginRight: -SPACING.sm }} />
         </View>
         <View style={styles.filterRow}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.filterPill, styles.filterPillActive]}
             onPress={() => setMonthPickerOpen(true)}
           >
@@ -488,7 +488,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                     <Text style={styles.yearLabel}>{group.year}</Text>
                     <View style={styles.monthGrid}>
                       {group.months.map(m => (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           key={m.key}
                           style={[styles.monthCell, m.key === selectedPeriod && styles.monthCellActive]}
                           onPress={() => { setSelectedPeriod(m.key); setMonthPickerOpen(false); }}
@@ -524,7 +524,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
             totalPages > 1 ? (
               <View style={styles.pagination}>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={n}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={[styles.pageBtn, n === page && styles.pageBtnActive]}
                     onPress={() => setPage(n)}
@@ -561,7 +561,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                   />
                 )}
               >
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.transactionItem}
                   onPress={() => (
                     isTransfer
@@ -573,7 +573,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                     <View style={styles.descRow}>
                       <Text style={[styles.transactionDesc, { flexShrink: 1 }]}>{item.description}</Text>
                       {item.receiptUris && item.receiptUris.length > 0 ? (
-                        <TouchableOpacity onPress={() => setReceiptsToView(item.receiptUris ?? [])} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={t('receipt.view')}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => setReceiptsToView(item.receiptUris ?? [])} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={t('receipt.view')}>
                           <Paperclip color={colors.secondaryText} size={14} />
                           {item.receiptUris.length > 1 ? <Text style={styles.receiptCount}>{item.receiptUris.length}</Text> : null}
                         </TouchableOpacity>

@@ -3,6 +3,7 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { MENU_ENTERING } from './menuMotion';
 import { useTheme } from '../../context/ThemeContext';
+import { useTranslation } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/colors';
 import { FONT_SIZE, RADIUS, SPACING } from '../../theme/tokens';
 
@@ -23,15 +24,16 @@ const OVERLAY = 'rgba(0,0,0,0.4)';
 
 export const ActionMenu: React.FC<ActionMenuProps> = ({ visible, items, onClose }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose} />
+      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('a11y.close')} />
       <Animated.View entering={MENU_ENTERING} style={styles.popup}>
         {items.map((item, index) => (
           <View key={index}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.itemBtn}
               onPress={() => {
                 onClose();

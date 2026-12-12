@@ -21,7 +21,7 @@ describe('themes', () => {
     }
   });
 
-  it.each(THEME_LIST.filter((t) => t.isLight).map((t) => [t.id, t] as const))(
+  it.each(THEME_LIST.map((t) => [t.id, t] as const))(
     '%s: destructive and secondary text meet 4.5:1 on bg and cardBg',
     (_id, t) => {
       for (const fg of ['red', 'secondaryText', 'white'] as const) {

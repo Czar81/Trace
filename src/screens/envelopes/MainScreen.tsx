@@ -60,6 +60,10 @@ interface EnvelopeCardProps {
   subtext: string;
   onPress: () => void;
   onLongPress: () => void;
+  /** Moves the envelope one place up (-1) or down (1); offered to screen readers, which can't drag. */
+  onMove?: (delta: -1 | 1) => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
   formatAmount: (amount: number, currency: Currency) => string;
 }
 
@@ -69,13 +73,26 @@ interface EnvelopeCardProps {
  * Long press lifts it (the list's ScaleDecorator does the zoom) and starts the drag.
  */
 const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
-  envelope, remaining, textColor, progress, progressColor, subtext, onPress, onLongPress, formatAmount,
+  envelope, remaining, textColor, progress, progressColor, subtext, onPress, onLongPress, onMove, canMoveUp, canMoveDown, formatAmount,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => makeStyles(colors), [colors]);
+  const moveActions = onMove
+    ? [
+        ...(canMoveUp ? [{ name: 'moveUp', label: t('a11y.moveUp', { name: envelope.name }) }] : []),
+        ...(canMoveDown ? [{ name: 'moveDown', label: t('a11y.moveDown', { name: envelope.name }) }] : []),
+      ]
+    : [];
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityActions={moveActions}
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === 'moveUp') onMove?.(-1);
+        if (nativeEvent.actionName === 'moveDown') onMove?.(1);
+      }}
       style={({ pressed }) => [styles.envelopeCard, pressed && styles.envelopeCardPressed]}
       onPress={onPress}
       onLongPress={onLongPress}
@@ -174,9 +191,19 @@ export const MainScreen = ({ navigation }: Props) => {
   const shownTotals = totals.length > 0 ? totals : [{ currency: settings.defaultCurrency, total: 0 }];
   const anyExceeded = shownTotals.some(entry => entry.total < 0);
 
+  const moveEnvelope = (item: Envelope, delta: -1 | 1) => {
+    const ids = envelopes.filter(e => e.type === item.type).map(e => e.id);
+    const from = ids.indexOf(item.id);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= ids.length) return;
+    [ids[from], ids[to]] = [ids[to], ids[from]];
+    reorderEnvelopes(item.type, ids);
+  };
+
   const renderEnvelope = ({ item, drag }: RenderItemParams<Envelope>) => {
     const balance = getEnvelopeBalance(item.id);
     const type = item.type;
+    const siblings = envelopes.filter(e => e.type === type);
 
     // Balance available logic
     let remaining = balance;
@@ -243,6 +270,9 @@ export const MainScreen = ({ navigation }: Props) => {
         subtext={subtext}
         onPress={() => navigation.navigate('EnvelopeDetail', { envelopeId: item.id })}
         onLongPress={() => { hapticLight(); drag(); }}
+        onMove={delta => moveEnvelope(item, delta)}
+        canMoveUp={siblings[0]?.id !== item.id}
+        canMoveDown={siblings[siblings.length - 1]?.id !== item.id}
         formatAmount={formatAmount}
       />
       </ScaleDecorator>
@@ -318,7 +348,7 @@ export const MainScreen = ({ navigation }: Props) => {
       </View>
 
       <Modal visible={menuVisible} transparent animationType="fade" onRequestClose={() => setMenuVisible(false)}>
-        <Pressable style={styles.menuBackdrop} onPress={() => setMenuVisible(false)} accessibilityLabel={t('a11y.back')}>
+        <Pressable style={styles.menuBackdrop} onPress={() => setMenuVisible(false)} accessible={false} onAccessibilityEscape={() => setMenuVisible(false)}>
           <Animated.View entering={MENU_ENTERING} style={styles.menu}>
             {([
               ['Reports', BarChart3, 'settings.reports'],

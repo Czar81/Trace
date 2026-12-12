@@ -309,7 +309,7 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
         {envelope && <ConceptSuggestions suggestions={suggestions} currency={envelope.currency} onPick={applySuggestion} />}
 
         <Text style={styles.label}>{t('common.notes')}</Text>
-        <TextInput
+        <TextInput accessibilityLabel={t('common.notes')}
           style={[styles.input, styles.notesInput]}
           value={notes}
           onChangeText={setNotes}
@@ -354,6 +354,7 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
                 <View style={styles.toggleRow}>
                   <Text style={styles.toggleLabel}>{t('split.toggle')}</Text>
                   <ThemedSwitch
+                    accessibilityLabel={t('split.toggle')}
                     value={splitEnabled}
                     onValueChange={toggleSplit}
                   />
@@ -379,6 +380,7 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
                 <View style={styles.toggleRow}>
                   <Text style={styles.toggleLabel}>{t('tx.fromSavings')}</Text>
                   <ThemedSwitch
+                    accessibilityLabel={t('tx.fromSavings')}
                     value={useSavingsEnvelope}
                     onValueChange={setUseSavingsEnvelope}
                   />

@@ -108,11 +108,12 @@ export const SplitEditor: React.FC<SplitEditorProps> = ({ parts, onChange, total
             placeholder={t('common.amount')}
             placeholderTextColor={colors.secondaryText}
             keyboardType="numeric"
+            accessibilityLabel={t('a11y.splitPartAmount', { n: i + 1 })}
           />
         </View>
       ))}
 
-      <TouchableOpacity style={styles.addBtn} onPress={() => onChange([...parts, newSplitPart(parts[0]?.envelopeId ?? '', '')])}>
+      <TouchableOpacity accessibilityRole="button" style={styles.addBtn} onPress={() => onChange([...parts, newSplitPart(parts[0]?.envelopeId ?? '', '')])}>
         <Plus color={colors.secondaryText} size={16} />
         <Text style={styles.addText}>{t('split.addPart')}</Text>
       </TouchableOpacity>

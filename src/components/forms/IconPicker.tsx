@@ -85,6 +85,9 @@ export const IconPicker: React.FC<IconPickerProps> = ({ visible, selectedIcon, s
                     key={item}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={[styles.iconBtn, isSelected && { backgroundColor: color + '30', borderColor: color }]}
                     onPress={() => { onSelectIcon(item as IconName); onClose(); }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('a11y.icon', { name: item.replace(/-/g, ' ') })}
+                    accessibilityState={{ selected: isSelected }}
                   >
                     <View style={styles.iconCircle}>
                       <EnvelopeIcon

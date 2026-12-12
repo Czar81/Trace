@@ -58,6 +58,7 @@ export const RecurringTransactionsScreen = ({ navigation }: Props) => {
           </Text>
         </View>
         <ThemedSwitch
+          accessibilityLabel={t('settings.billReminders')}
           value={settings.billRemindersEnabled}
           onValueChange={() => updateSettings({ billRemindersEnabled: !settings.billRemindersEnabled })}
         />
@@ -107,7 +108,7 @@ export const RecurringTransactionsScreen = ({ navigation }: Props) => {
         renderItem={({ item }) => {
           const envelope = envelopes.find(e => e.id === item.envelopeId);
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.card}
               activeOpacity={0.8}
               onPress={() => navigation.navigate('CreateRecurringTransaction', { template: item })}
@@ -146,7 +147,7 @@ export const RecurringTransactionsScreen = ({ navigation }: Props) => {
         }}
       />
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.fab}
         activeOpacity={0.85}
         onPress={() => navigation.navigate('CreateRecurringTransaction', {})}
@@ -193,7 +194,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   reminderSubtitle: { color: colors.secondaryText, fontSize: FONT_SIZE.md },
   leadDaysLabel: { color: colors.white, fontSize: FONT_SIZE.base, fontWeight: '600' },
   chips: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch', backgroundColor: colors.bg, borderRadius: RADIUS.pill, padding: SPACING.xs },
-  chip: { minWidth: 38, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 6 },
+  chip: { minWidth: 38, minHeight: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 6 },
   chipActive: { backgroundColor: colors.green },
   chipTextActive: { color: colors.onAccent },
   chipText: { color: colors.white, fontSize: FONT_SIZE.base, fontWeight: '700', minWidth: 26, textAlign: 'center' },

@@ -78,11 +78,11 @@ export const ReceiptField: React.FC<ReceiptFieldProps> = ({ value, onChange }) =
         </View>
       ) : null}
       <View style={styles.buttons}>
-        <TouchableOpacity style={styles.btn} onPress={takePhoto} activeOpacity={0.8}>
+        <TouchableOpacity accessibilityRole="button" style={styles.btn} onPress={takePhoto} activeOpacity={0.8}>
           <Camera color={colors.white} size={18} />
           <Text style={styles.btnText}>{t('receipt.takePhoto')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.btn} onPress={pickFromGallery} activeOpacity={0.8}>
+        <TouchableOpacity accessibilityRole="button" style={styles.btn} onPress={pickFromGallery} activeOpacity={0.8}>
           <ImageIcon color={colors.white} size={18} />
           <Text style={styles.btnText}>{t('receipt.gallery')}</Text>
         </TouchableOpacity>

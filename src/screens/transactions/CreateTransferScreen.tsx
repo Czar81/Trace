@@ -146,7 +146,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
           />
 
           <Text style={styles.label}>{t('transfer.note')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('transfer.note')}
             style={styles.input}
             value={description}
             onChangeText={setDescription}
@@ -155,7 +155,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
           />
 
           <Text style={styles.label}>{t('common.notes')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('common.notes')}
             style={[styles.input, { minHeight: 96 }]}
             value={notes}
             onChangeText={setNotes}

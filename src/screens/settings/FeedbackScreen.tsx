@@ -131,7 +131,7 @@ export const FeedbackScreen = ({ navigation }: Props) => {
           <Dropdown label={t('feedback.screen')} options={screenOptions} value={screen} onSelect={value => setScreen(value as FeedbackTarget)} />
 
           <Text style={styles.label}>{t('feedback.message')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('feedback.message')}
             style={[styles.input, styles.multiline]}
             value={message}
             onChangeText={setMessage}
@@ -144,7 +144,7 @@ export const FeedbackScreen = ({ navigation }: Props) => {
           {kind === 'bug' && (
             <>
               <Text style={styles.label}>{t('feedback.steps')}</Text>
-              <TextInput
+              <TextInput accessibilityLabel={t('feedback.steps')}
                 style={[styles.input, styles.multiline]}
                 value={steps}
                 onChangeText={setSteps}
@@ -157,7 +157,7 @@ export const FeedbackScreen = ({ navigation }: Props) => {
           )}
 
           <Text style={styles.label}>{t('feedback.email')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('feedback.email')}
             style={styles.input}
             value={email}
             onChangeText={setEmail}

@@ -78,7 +78,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <SettingsSectionHeader icon={<Settings2 color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('general'))} />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('AppearanceSettings')}
           activeOpacity={0.8}
@@ -124,7 +124,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
 
         <SettingsSectionHeader icon={<Wallet color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('finance'))} />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('CategoriesSettings')}
           activeOpacity={0.8}
@@ -139,7 +139,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
           <ChevronRight color={colors.secondaryText} size={20} />
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('PaymentMethodsSettings')}
           activeOpacity={0.8}
@@ -161,7 +161,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
             <Text style={styles.menuTitle}>{t('lock.title')}</Text>
             <Text style={styles.menuSubtitle}>{t('lock.subtitle')}</Text>
           </View>
-          <ThemedSwitch
+          <ThemedSwitch accessibilityLabel={t('lock.title')}
             value={!!settings.appLockEnabled}
             onValueChange={handleToggleAppLock}
           />
@@ -169,7 +169,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
 
         <SettingsSectionHeader icon={<Database color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('data'))} />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('BackupSettings')}
           activeOpacity={0.8}
@@ -186,7 +186,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
 
         <SettingsSectionHeader icon={<LifeBuoy color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('support'))} />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('Feedback')}
           activeOpacity={0.8}
