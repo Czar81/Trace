@@ -9,7 +9,32 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 // Native modules that cannot load under Jest. Screen and component tests need them stubbed.
 require('react-native-gesture-handler/jestSetup');
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
-jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+jest.mock('react-native-reanimated', () => {
+  // Reanimated 4.7 sets a CSS event handler on import, which its Jest module (JSReanimated) does not implement.
+  const { ReanimatedModule } = jest.requireActual('react-native-reanimated/src/ReanimatedModule');
+  ReanimatedModule.setCSSEventHandler = () => {};
+  return require('react-native-reanimated/mock');
+});
+// Gesture Handler 3 hides a closed swipeable's actions with an animated pointerEvents style, which the
+// Reanimated mock never updates. Render the row with its actions reachable, as before, so they stay pressable.
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const methods = { close: () => {}, openLeft: () => {}, openRight: () => {}, reset: () => {} };
+  const Swipeable = React.forwardRef(({ children, renderLeftActions, renderRightActions }, ref) => {
+    React.useImperativeHandle(ref, () => methods);
+    const progress = { value: 0 };
+    const translation = { value: 0 };
+    return React.createElement(
+      View,
+      null,
+      renderLeftActions?.(progress, translation, methods),
+      children,
+      renderRightActions?.(progress, translation, methods),
+    );
+  });
+  return { __esModule: true, default: Swipeable };
+});
 jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
 // The real draggable list drives its layout through Reanimated and loops forever on the mock.
 // Render it as a plain list: rows still get a drag() callback, so reordering by long press is testable.

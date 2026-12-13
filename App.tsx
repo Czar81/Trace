@@ -74,7 +74,7 @@ function ThemedNavigator() {
   if (gate === 'show') return <OnboardingScreen onFinish={finishOnboarding} />;
   return (
     <>
-      <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.bg} />
+      <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} />
       <NavigationContainer>
         <Stack.Navigator id="root" screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
           <Stack.Screen name="Main" component={MainScreen} />

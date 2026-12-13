@@ -131,7 +131,7 @@ describe('FeedbackScreen', () => {
   });
 
   it('opens the form in the browser when it is not configured', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const saved = FEEDBACK_ENTRY_IDS.tech;
     FEEDBACK_ENTRY_IDS.tech = null;
     try {

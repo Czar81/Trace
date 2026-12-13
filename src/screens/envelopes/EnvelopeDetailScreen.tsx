@@ -534,7 +534,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                   </TouchableOpacity>
                 ))}
               </View>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => {
             const pm = paymentMethods.find(p => p.id === item.paymentMethodId);
