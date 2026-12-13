@@ -85,7 +85,7 @@ export const RecurringTransactionsScreen = ({ navigation }: Props) => {
         </>
       )}
     </View>
-  ) : null;
+  ) : undefined;
 
   return (
     <SafeAreaView style={styles.container}>
