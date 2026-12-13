@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { HelpButton } from '../../components/feedback/HelpButton';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Switch, ScrollView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppData } from '../../context/ExpenseContext';
@@ -22,6 +22,7 @@ import { useTranslation } from '../../context/LanguageContext';
 import { TranslationKey } from '../../i18n';
 import { hapticSave } from '../../services/device/haptics';
 import { FONT_SIZE, RADIUS, SPACING } from '../../theme/tokens';
+import { ThemedSwitch } from '../../components/forms/ThemedSwitch';
 
 const INTEREST_FREQUENCY_OPTIONS: { labelKey: TranslationKey; value: string }[] = [
   { labelKey: 'envelope.freqMonthly', value: 'mensual' },
@@ -159,16 +160,18 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
           <TouchableOpacity
             style={styles.iconPreviewWrap}
             onPress={() => setShowIconPicker(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('envelope.changeIcon')}
           >
             <EnvelopeAvatar icon={icon} imageUri={imageUri} color={color} size={80} borderRadius={24} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setShowIconPicker(true)}>
+          <TouchableOpacity onPress={() => setShowIconPicker(true)} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={styles.changeIconText}>{t('envelope.changeIcon')}</Text>
           </TouchableOpacity>
         </View>
 
         <Text style={styles.label}>{t('envelope.name')}</Text>
-        <TextInput
+        <TextInput accessibilityLabel={t('envelope.name')}
           style={styles.input}
           value={name}
           onChangeText={setName}
@@ -214,11 +217,16 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
                 : t('envelope.unlimitedSavingsHint')}
             </Text>
           </View>
-          <Switch
+          <ThemedSwitch
+            accessibilityLabel={
+              envelopeType === 'gasto'
+                ? t('envelope.unlimitedExpense')
+                : envelopeType === 'deuda'
+                ? t('envelope.unlimitedDebt')
+                : t('envelope.unlimitedSavings')
+            }
             value={isUnlimited}
             onValueChange={(value) => { setIsUnlimited(value); if (value) setLimitError(''); }}
-            trackColor={{ false: colors.cardBg, true: colors.green }}
-            thumbColor={colors.white}
           />
         </View>
 
@@ -231,7 +239,7 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
               onChange={setGoalDeadline}
             />
             {goalDeadline ? (
-              <TouchableOpacity onPress={() => setGoalDeadline(undefined)}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setGoalDeadline(undefined)}>
                 <Text style={styles.clearDeadline}>{t('envelope.goalDeadlineClear')}</Text>
               </TouchableOpacity>
             ) : null}
@@ -244,7 +252,7 @@ export const CreateEnvelopeScreen = ({ route, navigation }: Props) => {
 
             <Text style={styles.label}>{t('envelope.interestRate')}</Text>
             <View style={styles.percentRow}>
-              <TextInput
+              <TextInput accessibilityLabel={t('envelope.interestRate')}
                 style={[styles.input, styles.percentInput]}
                 value={interestRateStr}
                 onChangeText={setInterestRateStr}
@@ -289,7 +297,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SPACING.xl, paddingTop: SPACING.xl, paddingBottom: SPACING.xl },
   headerBtn: { padding: SPACING.xs },
-  headerTitle: { color: colors.white, fontSize: 17, fontWeight: 'bold', flex: 1, textAlign: 'center' },
+  headerTitle: { color: colors.white, fontSize: FONT_SIZE.title, fontWeight: 'bold', flex: 1, textAlign: 'center' },
   form: { paddingHorizontal: SPACING.xl, paddingBottom: 60 },
   iconSection: { alignItems: 'center', marginBottom: 28, marginTop: SPACING.sm },
   iconPreviewWrap: { marginBottom: 10 },

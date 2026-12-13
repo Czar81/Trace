@@ -15,7 +15,7 @@ import { Dropdown } from '../../components/forms/Dropdown';
 import { DayGridSheet } from '../../components/forms/DayGridSheet';
 import { RootStackParamList } from '../../navigation/types';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors } from '../../theme/colors';
+import { ThemeColors, readableOn } from '../../theme/colors';
 import { useTranslation } from '../../context/LanguageContext';
 import { TranslationKey } from '../../i18n';
 import { Envelope, RecurrenceFrequency } from '../../types';
@@ -177,13 +177,13 @@ export const CreateRecurringTransactionScreen = ({ route, navigation }: Props) =
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
           <ArrowLeft color={colors.white} size={24} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
           {isEditing ? t('recurring.edit') : t('recurring.new')}
         </Text>
-        <TouchableOpacity onPress={handleSave} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('common.save')}>
+        <TouchableOpacity onPress={handleSave} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('common.save')}>
           <Check color={colors.green} size={24} />
         </TouchableOpacity>
       </View>
@@ -207,16 +207,20 @@ export const CreateRecurringTransactionScreen = ({ route, navigation }: Props) =
             <TouchableOpacity
               style={[styles.typeBtn, type === 'expense' && styles.typeBtnExpense]}
               onPress={() => setType('expense')}
+              accessibilityRole="button"
+              accessibilityState={{ selected: type === 'expense' }}
             >
-              <MinusCircle color={type === 'expense' ? colors.white : colors.secondaryText} size={18} />
-              <Text style={[styles.typeText, type === 'expense' && { color: colors.white }]}>{t('tx.expense')}</Text>
+              <MinusCircle color={type === 'expense' ? readableOn(colors.red, colors) : colors.secondaryText} size={18} />
+              <Text style={[styles.typeText, type === 'expense' && { color: readableOn(colors.red, colors) }]}>{t('tx.expense')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.typeBtn, type === 'income' && styles.typeBtnIncome]}
               onPress={() => setType('income')}
+              accessibilityRole="button"
+              accessibilityState={{ selected: type === 'income' }}
             >
-              <PlusCircle color={type === 'income' ? colors.white : colors.secondaryText} size={18} />
-              <Text style={[styles.typeText, type === 'income' && { color: colors.white }]}>{t('tx.income')}</Text>
+              <PlusCircle color={type === 'income' ? readableOn(colors.blue, colors) : colors.secondaryText} size={18} />
+              <Text style={[styles.typeText, type === 'income' && { color: readableOn(colors.blue, colors) }]}>{t('tx.income')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -254,7 +258,7 @@ export const CreateRecurringTransactionScreen = ({ route, navigation }: Props) =
           {(frequency === 'monthly' || frequency === 'annual') && (
             <>
               <Text style={styles.fieldLabel}>{t('recurring.dayOfMonth')}</Text>
-              <TouchableOpacity style={styles.dayField} onPress={() => setShowDaySheet(true)} activeOpacity={0.8}>
+              <TouchableOpacity accessibilityRole="button" style={styles.dayField} onPress={() => setShowDaySheet(true)} activeOpacity={0.8}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.dayFieldText, !selectedDay && { color: colors.secondaryText }]}>
                     {selectedDay ? t('cadence.monthly', { day: selectedDay }) : t('recurring.selectDay')}
@@ -291,7 +295,7 @@ export const CreateRecurringTransactionScreen = ({ route, navigation }: Props) =
 
           {/* ── Description ── */}
           <Text style={styles.label}>{t('common.description')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('common.description')}
             style={styles.input}
             value={description}
             onChangeText={setDescription}
@@ -335,6 +339,10 @@ export const CreateRecurringTransactionScreen = ({ route, navigation }: Props) =
                       style={styles.checkbox}
                       onPress={() => setUseSavingsEnvelope(prev => !prev)}
                       activeOpacity={0.8}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: useSavingsEnvelope }}
+                      accessibilityLabel={t('tx.fromSavings')}
                     >
                       {useSavingsEnvelope && <Check color={colors.green} size={16} />}
                     </TouchableOpacity>

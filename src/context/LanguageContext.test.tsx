@@ -1,12 +1,8 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
-import { LanguageProvider, useTranslation } from '../LanguageContext';
-import { loadLanguagePreference } from '../../services/storage/storage';
+import { LanguageProvider, useTranslation } from './LanguageContext';
+import { loadLanguagePreference } from '../services/storage/storage';
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
   React.createElement(LanguageProvider, null, children);

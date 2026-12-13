@@ -1,4 +1,4 @@
-import { THEME_LIST, THEMES, DEFAULT_THEME_ID } from './colors';
+import { THEME_LIST, THEMES, DEFAULT_THEME_ID, contrastRatio, readableOn } from './colors';
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5]
@@ -21,13 +21,34 @@ describe('themes', () => {
     }
   });
 
-  it.each(THEME_LIST.filter((t) => t.isLight).map((t) => [t.id, t] as const))(
+  it.each(THEME_LIST.map((t) => [t.id, t] as const))(
     '%s: destructive and secondary text meet 4.5:1 on bg and cardBg',
     (_id, t) => {
       for (const fg of ['red', 'secondaryText', 'white'] as const) {
         for (const bg of ['bg', 'cardBg'] as const) {
           expect(ratio(t.colors[fg], t.colors[bg])).toBeGreaterThanOrEqual(4.5);
         }
+      }
+    }
+  );
+
+  it.each(THEME_LIST.map((t) => [t.id, t] as const))(
+    '%s: text on the accent and accent/blue/red/warn as text meet 4.5:1',
+    (_id, t) => {
+      expect(ratio(t.colors.onAccent, t.colors.green)).toBeGreaterThanOrEqual(4.5);
+      for (const fg of ['green', 'blue', 'red', 'warn'] as const) {
+        for (const bg of ['bg', 'cardBg'] as const) {
+          expect(ratio(t.colors[fg], t.colors[bg])).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  );
+
+  it.each(THEME_LIST.map((t) => [t.id, t] as const))(
+    '%s: readableOn picks a legible text color for the expense/income fills',
+    (_id, t) => {
+      for (const fill of [t.colors.red, t.colors.blue]) {
+        expect(contrastRatio(readableOn(fill, t.colors), fill)).toBeGreaterThanOrEqual(3);
       }
     }
   );

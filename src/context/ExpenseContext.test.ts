@@ -1,14 +1,10 @@
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AppProvider, useAppData, getCutoffPeriodStart, accrueDebtInterest } from '../ExpenseContext';
-import { Envelope, Transaction } from '../../types';
-import { DEFAULT_INCOME_CATEGORIES } from '../../services/storage/storage';
+import { AppProvider, useAppData, getCutoffPeriodStart, accrueDebtInterest } from './ExpenseContext';
+import { Envelope, Transaction } from '../types';
+import { DEFAULT_INCOME_CATEGORIES } from '../services/storage/storage';
 
 describe('accrueDebtInterest', () => {
   const baseDebtEnvelope = (overrides: Partial<Envelope> = {}): Envelope => ({

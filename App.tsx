@@ -25,8 +25,10 @@ import { RecurringTransactionsScreen } from './src/screens/transactions/Recurrin
 import { CreateRecurringTransactionScreen } from './src/screens/transactions/CreateRecurringTransactionScreen';
 import { BackupSettingsScreen } from './src/screens/settings/BackupSettingsScreen';
 import { AppearanceSettingsScreen } from './src/screens/settings/AppearanceSettingsScreen';
+import { FeedbackScreen } from './src/screens/settings/FeedbackScreen';
 import { OnboardingScreen } from './src/screens/onboarding/OnboardingScreen';
-import { loadOnboardingSeen, saveOnboardingSeen } from './src/services/storage/storage';
+import { installErrorCapture } from './src/services/feedback/errorCapture';
+import { ensureFirstOpenAt, loadOnboardingSeen, saveOnboardingSeen } from './src/services/storage/storage';
 import { AppLockGate } from './src/components/layout/AppLockGate';
 import { RootStackParamList } from './src/navigation/types';
 
@@ -72,7 +74,7 @@ function ThemedNavigator() {
   if (gate === 'show') return <OnboardingScreen onFinish={finishOnboarding} />;
   return (
     <>
-      <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.bg} />
+      <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} />
       <NavigationContainer>
         <Stack.Navigator id="root" screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
           <Stack.Screen name="Main" component={MainScreen} />
@@ -87,6 +89,7 @@ function ThemedNavigator() {
           <Stack.Screen name="PaymentMethodsSettings" component={PaymentMethodsSettingsScreen} />
           <Stack.Screen name="CategoriesSettings" component={CategoriesSettingsScreen} />
           <Stack.Screen name="BackupSettings" component={BackupSettingsScreen} />
+          <Stack.Screen name="Feedback" component={FeedbackScreen} />
           <Stack.Screen name="Reports" component={ReportsScreen} />
           <Stack.Screen name="Search" component={SearchTransactionsScreen} />
           <Stack.Screen name="Recurring" component={RecurringTransactionsScreen} />
@@ -98,6 +101,11 @@ function ThemedNavigator() {
 }
 
 export default function App() {
+  useEffect(() => {
+    installErrorCapture();
+    ensureFirstOpenAt();
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

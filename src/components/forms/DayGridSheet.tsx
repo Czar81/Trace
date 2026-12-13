@@ -1,8 +1,11 @@
 import React, { useMemo } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useTheme } from '../../context/ThemeContext';
+import { useTranslation } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/colors';
 import { FONT_SIZE, SPACING } from '../../theme/tokens';
+import { SHEET_ENTERING } from '../feedback/menuMotion';
 
 interface DayGridSheetProps {
   visible: boolean;
@@ -31,6 +34,7 @@ export const DayGridSheet: React.FC<DayGridSheetProps> = ({
   onClose,
 }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const handleSelect = (day: number) => {
@@ -40,8 +44,8 @@ export const DayGridSheet: React.FC<DayGridSheetProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose} />
-      <View style={styles.sheet}>
+      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('a11y.close')} />
+      <Animated.View entering={SHEET_ENTERING} style={styles.sheet}>
         <View style={styles.grabber} />
         <View style={styles.header}>
           <Text style={styles.title}>{title}</Text>
@@ -69,7 +73,7 @@ export const DayGridSheet: React.FC<DayGridSheetProps> = ({
         </View>
 
         {hint ? <Text style={styles.hint}>{hint}</Text> : null}
-      </View>
+      </Animated.View>
     </Modal>
   );
 };

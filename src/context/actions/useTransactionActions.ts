@@ -112,14 +112,19 @@ export function useTransactionActions({ data, runExclusive, commit }: Store) {
       return { success: false, error: translateActive('transfer.error.notFound') };
     }
     const merged = { ...existing, ...updates };
-    const error = validateTransfer(data.current.envelopes, merged.envelopeId, merged.toEnvelopeId);
+    // A transfer whose destination was deleted keeps no destination; it can still be edited as long as none is picked.
+    const keepsNoDestination = !existing.toEnvelopeId && !updates.toEnvelopeId;
+    const error = keepsNoDestination
+      ? (data.current.envelopes.some(e => e.id === merged.envelopeId) ? null : translateActive('transfer.error.envelopeNotFound'))
+      : validateTransfer(data.current.envelopes, merged.envelopeId, merged.toEnvelopeId);
     if (error) return { success: false, error };
 
     await updateTransaction(id, {
       envelopeId: merged.envelopeId,
-      toEnvelopeId: merged.toEnvelopeId,
+      toEnvelopeId: keepsNoDestination ? undefined : merged.toEnvelopeId,
       amount: merged.amount,
       description: merged.description,
+      notes: merged.notes,
       date: merged.date,
     });
     return { success: true };

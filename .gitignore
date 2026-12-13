@@ -41,3 +41,14 @@ yarn-error.*
 /android
 
 /openspec/changes
+
+# Playwright e2e
+/dist-web
+/test-results
+/playwright-report
+/blob-report
+# Test reports
+/coverage
+/jest-results.json
+/tsc.log
+/e2e-results.json

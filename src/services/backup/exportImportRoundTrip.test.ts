@@ -1,7 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 const mockWrite = jest.fn();
 const mockReadDir = jest.fn().mockResolvedValue([]);
 const mockDelete = jest.fn();

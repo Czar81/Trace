@@ -1,7 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 const mockWrite = jest.fn();
 jest.mock('expo-file-system/legacy', () => ({
   documentDirectory: 'file:///docs/',
@@ -15,8 +11,8 @@ jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(), shareAsync: jest
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, waitFor } from '@testing-library/react-native';
-import { AppProvider, useAppData } from '../ExpenseContext';
-import { saveAutoBackupEnabled, saveAutoBackupIntervalDays } from '../../services/storage/storage';
+import { AppProvider, useAppData } from './ExpenseContext';
+import { saveAutoBackupEnabled, saveAutoBackupIntervalDays } from '../services/storage/storage';
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
   React.createElement(AppProvider, null, children);

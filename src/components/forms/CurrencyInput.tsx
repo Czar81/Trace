@@ -79,8 +79,10 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
     <View style={styles.wrapper}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={styles.inputRow}>
-        <Text style={styles.symbol}>{symbol}</Text>
+        <Text style={styles.symbol} maxFontSizeMultiplier={1.5} importantForAccessibility="no" accessibilityElementsHidden>{symbol}</Text>
         <TextInput
+          accessibilityLabel={label ? `${label} (${currency})` : currency}
+          maxFontSizeMultiplier={1.5}
           {...rest}
           value={display}
           onChangeText={handleChange}
@@ -106,5 +108,5 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 14,
   },
   symbol: { color: colors.secondaryText, fontSize: FONT_SIZE.xxl, fontWeight: '700', marginRight: SPACING.sm },
-  input: { flex: 1, color: colors.white, fontSize: 22, fontWeight: '700', padding: 0 },
+  input: { flex: 1, color: colors.white, fontSize: 22, fontWeight: '700', padding: 0, fontVariant: ['tabular-nums'] },
 });

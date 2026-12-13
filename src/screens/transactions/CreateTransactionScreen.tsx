@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { HelpButton } from '../../components/feedback/HelpButton';
-import { View, Text, TouchableOpacity, TextInput, Switch, ScrollView, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ScrollView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppData } from '../../context/ExpenseContext';
@@ -14,16 +14,19 @@ import { Dropdown } from '../../components/forms/Dropdown';
 import { DateField } from '../../components/forms/DateField';
 import { RootStackParamList } from '../../navigation/types';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors } from '../../theme/colors';
+import { ThemeColors, readableOn } from '../../theme/colors';
 import { useTranslation } from '../../context/LanguageContext';
 import { sortEnvelopesByTypeAndName } from '../../domain/budget/envelopeSorting';
 import { SplitEditor, SplitPart, newSplitPart } from '../../components/forms/SplitEditor';
 import { getUnallocated, parseAmount } from '../../domain/budget/allocation';
+import { ConceptSuggestions } from '../../components/forms/ConceptSuggestions';
+import { ConceptSuggestion, suggestConcepts } from '../../domain/transactions/conceptSuggestions';
 import { ReceiptField } from '../../components/forms/ReceiptField';
 import { deleteReceiptImage } from '../../services/files/receipts';
 import { hapticSave } from '../../services/device/haptics';
 import { SPACING } from '../../theme/tokens';
 import { makeStyles } from './CreateTransactionScreen.styles';
+import { ThemedSwitch } from '../../components/forms/ThemedSwitch';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateTransaction'>;
 
@@ -32,7 +35,7 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
   const { t } = useTranslation();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { envelopeId, transaction } = route.params;
-  const { envelopes, addTransaction, addTransactions, updateTransaction, paymentMethods, categories, incomeCategories, getEnvelopeBalance, formatAmount } = useAppData();
+  const { envelopes, transactions, addTransaction, addTransactions, updateTransaction, paymentMethods, categories, incomeCategories, getEnvelopeBalance, formatAmount } = useAppData();
 
   const envelope = envelopes.find(e => e.id === envelopeId);
   const isDebtEnvelope = envelope?.type === 'deuda';
@@ -130,6 +133,21 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
     navigation.goBack();
   };
 
+  const suggestions = useMemo(
+    () => (isEditing || !envelope ? [] : suggestConcepts(transactions, { envelopeId, type, query: description })),
+    [isEditing, envelope, transactions, envelopeId, type, description]
+  );
+
+  const applySuggestion = ({ description: picked, latest }: ConceptSuggestion) => {
+    setDescription(picked);
+    if (amountStr === '') setAmountStr(String(latest.amount));
+    if (latest.paymentMethodId && paymentMethods.some(pm => pm.id === latest.paymentMethodId)) {
+      setPaymentMethodId(latest.paymentMethodId);
+    }
+    const catalog = latest.type === 'income' ? incomeCategories : categories;
+    if (latest.categoryId && catalog.some(c => c.id === latest.categoryId)) setCategoryId(latest.categoryId);
+  };
+
   // Explicit 'ahorro' check — already excludes 'deuda' envelopes as a funding source.
   const savingsEnvelopes = useMemo(
     () => sortEnvelopesByTypeAndName(envelopes.filter(e => e.type === 'ahorro')),
@@ -216,24 +234,28 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
         <View style={styles.typeSelector}>
           {isDebtEnvelope ? (
             <View style={[styles.typeBtn, styles.typeBtnIncome]}>
-              <PlusCircle color={colors.white} size={18} />
-              <Text style={[styles.typeText, { color: colors.white }]}>{t('tx.payDebt')}</Text>
+              <PlusCircle color={readableOn(colors.blue, colors)} size={18} />
+              <Text style={[styles.typeText, { color: readableOn(colors.blue, colors) }]}>{t('tx.payDebt')}</Text>
             </View>
           ) : (
             <>
               <TouchableOpacity
                 style={[styles.typeBtn, type === 'expense' && styles.typeBtnExpense]}
                 onPress={() => setType('expense')}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: type === 'expense' }}
               >
-                <MinusCircle color={type === 'expense' ? colors.white : colors.secondaryText} size={18} />
-                <Text style={[styles.typeText, type === 'expense' && { color: colors.white }]}>{t('tx.expense')}</Text>
+                <MinusCircle color={type === 'expense' ? readableOn(colors.red, colors) : colors.secondaryText} size={18} />
+                <Text style={[styles.typeText, type === 'expense' && { color: readableOn(colors.red, colors) }]}>{t('tx.expense')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.typeBtn, type === 'income' && styles.typeBtnIncome]}
                 onPress={() => setType('income')}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: type === 'income' }}
               >
-                <PlusCircle color={type === 'income' ? colors.white : colors.secondaryText} size={18} />
-                <Text style={[styles.typeText, type === 'income' && { color: colors.white }]}>{t('tx.income')}</Text>
+                <PlusCircle color={type === 'income' ? readableOn(colors.blue, colors) : colors.secondaryText} size={18} />
+                <Text style={[styles.typeText, type === 'income' && { color: readableOn(colors.blue, colors) }]}>{t('tx.income')}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -280,12 +302,14 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
           style={styles.input}
           value={description}
           onChangeText={setDescription}
+          accessibilityLabel={t('common.description')}
           placeholder={isDebtEnvelope ? t('tx.descriptionPlaceholderDebt') : type === 'expense' ? t('tx.descriptionPlaceholderExpense') : t('tx.descriptionPlaceholderIncome')}
           placeholderTextColor={colors.secondaryText}
         />
+        {envelope && <ConceptSuggestions suggestions={suggestions} currency={envelope.currency} onPick={applySuggestion} />}
 
         <Text style={styles.label}>{t('common.notes')}</Text>
-        <TextInput
+        <TextInput accessibilityLabel={t('common.notes')}
           style={[styles.input, styles.notesInput]}
           value={notes}
           onChangeText={setNotes}
@@ -329,11 +353,10 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
               <>
                 <View style={styles.toggleRow}>
                   <Text style={styles.toggleLabel}>{t('split.toggle')}</Text>
-                  <Switch
+                  <ThemedSwitch
+                    accessibilityLabel={t('split.toggle')}
                     value={splitEnabled}
                     onValueChange={toggleSplit}
-                    trackColor={{ false: colors.cardBg, true: colors.green }}
-                    thumbColor={colors.white}
                   />
                 </View>
                 {splitEnabled && (
@@ -356,11 +379,10 @@ export const CreateTransactionScreen = ({ route, navigation }: Props) => {
               <>
                 <View style={styles.toggleRow}>
                   <Text style={styles.toggleLabel}>{t('tx.fromSavings')}</Text>
-                  <Switch
+                  <ThemedSwitch
+                    accessibilityLabel={t('tx.fromSavings')}
                     value={useSavingsEnvelope}
                     onValueChange={setUseSavingsEnvelope}
-                    trackColor={{ false: colors.cardBg, true: colors.green }}
-                    thumbColor={colors.white}
                   />
                 </View>
                 {useSavingsEnvelope && (

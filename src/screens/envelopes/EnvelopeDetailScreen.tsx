@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpButton } from '../../components/feedback/HelpButton';
-import { View, Text, TouchableOpacity, SectionList, Modal, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, SectionList, Modal, ScrollView, AccessibilityInfo } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, {
-  FadeIn, FadeOut, LinearTransition, interpolate, Extrapolation,
+  FadeIn, FadeInDown, FadeOut, LinearTransition, interpolate, Extrapolation,
   useAnimatedReaction, useAnimatedStyle, SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppData } from '../../context/ExpenseContext';
+import { computeEnvelopeSpent } from '../../domain/budget/balance';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Edit2 from 'lucide-react-native/icons/pen';
@@ -169,6 +170,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
       clearTimeout(deleteTimeoutRef.current);
     }
     hapticDelete();
+    AccessibilityInfo.announceForAccessibility(t('detail.transactionDeleted'));
     setPendingDelete(id);
     deleteTimeoutRef.current = setTimeout(commitPendingDelete, UNDO_WINDOW_MS);
   };
@@ -254,9 +256,11 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
     progressColor = colors.green;
   }
 
-  // Text Color
+  // Text Color (an unlimited envelope only tracks money, so it is never "over")
   let textColor = colors.white;
-  if (remaining < 0) {
+  if (envelope.isUnlimited) {
+    textColor = colors.white;
+  } else if (remaining < 0) {
     textColor = colors.red;
   } else if (type === 'gasto' && remaining > 0) {
     textColor = colors.green;
@@ -315,8 +319,8 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
         </TouchableOpacity>
         <View style={styles.headerActions}>
           <TouchableOpacity
-            style={styles.iconBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={styles.iconBtn}
             onPress={() => navigation.navigate('CreateTransfer', { envelopeId })}
             accessibilityRole="button"
             accessibilityLabel={t('a11y.transfer')}
@@ -324,8 +328,8 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
             <ArrowLeftRight color={colors.secondaryText} size={20} />
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.iconBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={styles.iconBtn}
             onPress={() => navigation.navigate('CreateEnvelope', { envelopeType: envelope.type, envelope })}
             accessibilityRole="button"
             accessibilityLabel={t('a11y.editEnvelope')}
@@ -372,14 +376,15 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                 </Text>
               </View>
               <View style={styles.budgetRow}>
+                {/* The complement of the big figure below: spent for budgets, paid for debts, missing for goals. */}
                 <Text style={styles.budgetAmount}>
                   {formatAmount(
-                    Math.abs(type === 'gasto' ? remaining : type === 'deuda' ? balance : (envelope.limit - balance)),
+                    type === 'gasto' ? computeEnvelopeSpent(envelopeId, transactions) : Math.abs(type === 'deuda' ? balance : (envelope.limit - balance)),
                     envelope.currency
                   )}
                 </Text>
                 <Text style={styles.budgetLabel}>
-                  {t(type === 'gasto' ? 'detail.availableLabel' : type === 'deuda' ? 'detail.paidLabel' : 'detail.missingLabel')}
+                  {t(type === 'gasto' ? 'detail.spentLabel' : type === 'deuda' ? 'detail.paidLabel' : 'detail.missingLabel')}
                 </Text>
               </View>
             </View>
@@ -390,7 +395,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
           }
 
           <View style={styles.availableWrapper}>
-            <Text style={[styles.availableAmount, { color: textColor }]}>
+            <Text style={[styles.availableAmount, { color: textColor }]} maxFontSizeMultiplier={1.5}>
               {formatAmount(Math.abs(remaining), envelope.currency)}
             </Text>
             <Text style={styles.availableLabel}>
@@ -456,11 +461,11 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
           <HelpButton title="help.detail.title" body="help.detail.body" style={{ marginRight: -SPACING.sm }} />
         </View>
         <View style={styles.filterRow}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.filterPill, styles.filterPillActive]}
             onPress={() => setMonthPickerOpen(true)}
           >
-            <Calendar color={colors.bg} size={16} />
+            <Calendar color={colors.onAccent} size={16} />
             <Text style={[styles.filterPillText, styles.filterPillTextActive]}>
               {periodLabel(selectedPeriod)}
             </Text>
@@ -484,7 +489,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                     <Text style={styles.yearLabel}>{group.year}</Text>
                     <View style={styles.monthGrid}>
                       {group.months.map(m => (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button"
                           key={m.key}
                           style={[styles.monthCell, m.key === selectedPeriod && styles.monthCellActive]}
                           onPress={() => { setSelectedPeriod(m.key); setMonthPickerOpen(false); }}
@@ -520,16 +525,16 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
             totalPages > 1 ? (
               <View style={styles.pagination}>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={n}
-                    style={[styles.pageBtn, n === page && styles.pageBtnActive]}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={[styles.pageBtn, n === page && styles.pageBtnActive]}
                     onPress={() => setPage(n)}
                   >
                     <Text style={[styles.pageBtnText, n === page && styles.pageBtnTextActive]}>{n}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => {
             const pm = paymentMethods.find(p => p.id === item.paymentMethodId);
@@ -557,7 +562,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                   />
                 )}
               >
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={styles.transactionItem}
                   onPress={() => (
                     isTransfer
@@ -569,7 +574,7 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
                     <View style={styles.descRow}>
                       <Text style={[styles.transactionDesc, { flexShrink: 1 }]}>{item.description}</Text>
                       {item.receiptUris && item.receiptUris.length > 0 ? (
-                        <TouchableOpacity onPress={() => setReceiptsToView(item.receiptUris ?? [])} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={t('receipt.view')}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => setReceiptsToView(item.receiptUris ?? [])} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={t('receipt.view')}>
                           <Paperclip color={colors.secondaryText} size={14} />
                           {item.receiptUris.length > 1 ? <Text style={styles.receiptCount}>{item.receiptUris.length}</Text> : null}
                         </TouchableOpacity>
@@ -601,15 +606,15 @@ export const EnvelopeDetailScreen = ({ route, navigation }: Props) => {
       </View>
 
       {pendingDeleteId !== null && (
-        <View style={styles.undoBanner}>
+        <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOut.duration(150)} style={styles.undoBanner}>
           <Text style={styles.undoText}>{t('detail.transactionDeleted')}</Text>
-          <TouchableOpacity onPress={handleUndoDelete}>
+          <TouchableOpacity onPress={handleUndoDelete} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button">
             <Text style={styles.undoBtnText}>{t('detail.undo')}</Text>
           </TouchableOpacity>
-        </View>
+        </Animated.View>
       )}
 
-      <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate('CreateTransaction', { envelopeId })}>
+      <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate('CreateTransaction', { envelopeId })} accessibilityRole="button">
         <Text style={styles.fabText}>{t('detail.newTransaction')}</Text>
       </TouchableOpacity>
     </SafeAreaView>

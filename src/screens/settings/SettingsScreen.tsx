@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Switch } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAppData } from '../../context/ExpenseContext';
@@ -12,7 +12,9 @@ import Palette from 'lucide-react-native/icons/palette';
 import Settings2 from 'lucide-react-native/icons/settings-2';
 import Wallet from 'lucide-react-native/icons/wallet';
 import Shield from 'lucide-react-native/icons/shield';
+import MessageSquare from 'lucide-react-native/icons/message-square';
 import Database from 'lucide-react-native/icons/database';
+import LifeBuoy from 'lucide-react-native/icons/life-buoy';
 import DatabaseBackup from 'lucide-react-native/icons/database-backup';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { CurrencySelector } from '../../components/forms/CurrencySelector';
@@ -23,6 +25,7 @@ import { LanguagePreference } from '../../i18n';
 import { SettingsSectionHeader } from './SettingsSectionHeader';
 import { sectionTitleKey } from './settingsSections';
 import { makeStyles } from './SettingsScreen.styles';
+import { ThemedSwitch } from '../../components/forms/ThemedSwitch';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
@@ -65,7 +68,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
           <ArrowLeft color={colors.white} size={24} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('settings.title')}</Text>
@@ -75,7 +78,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <SettingsSectionHeader icon={<Settings2 color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('general'))} />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('AppearanceSettings')}
           activeOpacity={0.8}
@@ -109,8 +112,10 @@ export const SettingsScreen = ({ navigation }: Props) => {
                   key={option.value}
                   style={[styles.intervalChip, preference === option.value && styles.intervalChipActive]}
                   onPress={() => setPreference(option.value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: preference === option.value }}
                 >
-                  <Text style={styles.stepperValue}>{t(option.labelKey)}</Text>
+                  <Text style={[styles.stepperValue, preference === option.value && styles.intervalChipTextActive]}>{t(option.labelKey)}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -119,7 +124,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
 
         <SettingsSectionHeader icon={<Wallet color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('finance'))} />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('CategoriesSettings')}
           activeOpacity={0.8}
@@ -134,7 +139,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
           <ChevronRight color={colors.secondaryText} size={20} />
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('PaymentMethodsSettings')}
           activeOpacity={0.8}
@@ -156,17 +161,15 @@ export const SettingsScreen = ({ navigation }: Props) => {
             <Text style={styles.menuTitle}>{t('lock.title')}</Text>
             <Text style={styles.menuSubtitle}>{t('lock.subtitle')}</Text>
           </View>
-          <Switch
+          <ThemedSwitch accessibilityLabel={t('lock.title')}
             value={!!settings.appLockEnabled}
             onValueChange={handleToggleAppLock}
-            trackColor={{ false: colors.cardBg, true: colors.green }}
-            thumbColor={settings.appLockEnabled ? colors.green : colors.white}
           />
         </View>
 
         <SettingsSectionHeader icon={<Database color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('data'))} />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.menuItem}
           onPress={() => navigation.navigate('BackupSettings')}
           activeOpacity={0.8}
@@ -177,6 +180,23 @@ export const SettingsScreen = ({ navigation }: Props) => {
           <View style={styles.menuTextWrapper}>
             <Text style={styles.menuTitle}>{t('settings.dataBackups')}</Text>
             <Text style={styles.menuSubtitle}>{t('settings.dataBackupsSubtitle')}</Text>
+          </View>
+          <ChevronRight color={colors.secondaryText} size={20} />
+        </TouchableOpacity>
+
+        <SettingsSectionHeader icon={<LifeBuoy color={colors.secondaryText} size={14} />} title={t(sectionTitleKey('support'))} />
+
+        <TouchableOpacity accessibilityRole="button"
+          style={styles.menuItem}
+          onPress={() => navigation.navigate('Feedback')}
+          activeOpacity={0.8}
+        >
+          <View style={styles.menuIconWrapper}>
+            <MessageSquare color={colors.white} size={18} />
+          </View>
+          <View style={styles.menuTextWrapper}>
+            <Text style={styles.menuTitle}>{t('settings.feedback')}</Text>
+            <Text style={styles.menuSubtitle}>{t('settings.feedbackSubtitle')}</Text>
           </View>
           <ChevronRight color={colors.secondaryText} size={20} />
         </TouchableOpacity>

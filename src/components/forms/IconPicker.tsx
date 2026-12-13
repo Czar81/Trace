@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Modal, View, SectionList, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { EnvelopeIcon, CATEGORIZED_ICONS, IconName } from '../envelope/EnvelopeIcon';
 import Check from 'lucide-react-native/icons/check';
 import ImageIcon from 'lucide-react-native/icons/image';
@@ -8,6 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/colors';
 import { useTranslation } from '../../context/LanguageContext';
 import { FONT_SIZE, RADIUS, SPACING } from '../../theme/tokens';
+import { SHEET_ENTERING } from '../feedback/menuMotion';
 
 interface IconPickerProps {
   visible: boolean;
@@ -54,13 +56,13 @@ export const IconPicker: React.FC<IconPickerProps> = ({ visible, selectedIcon, s
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose} />
-      <View style={styles.sheet}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('a11y.close')} />
+      <Animated.View entering={SHEET_ENTERING} style={styles.sheet}>
         <View style={styles.handle} />
         <Text style={styles.title}>{t('icons.title')}</Text>
 
-        <TouchableOpacity style={styles.pickImageBtn} onPress={handlePickImage}>
+        <TouchableOpacity style={styles.pickImageBtn} onPress={handlePickImage} accessibilityRole="button">
           <ImageIcon color={colors.white} size={20} />
           <Text style={styles.pickImageText}>{t('icons.uploadOwn')}</Text>
         </TouchableOpacity>
@@ -81,8 +83,11 @@ export const IconPicker: React.FC<IconPickerProps> = ({ visible, selectedIcon, s
                 return (
                   <TouchableOpacity
                     key={item}
-                    style={[styles.iconBtn, isSelected && { backgroundColor: color + '30', borderColor: color }]}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={[styles.iconBtn, isSelected && { backgroundColor: color + '30', borderColor: color }]}
                     onPress={() => { onSelectIcon(item as IconName); onClose(); }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('a11y.icon', { name: item.replace(/-/g, ' ') })}
+                    accessibilityState={{ selected: isSelected }}
                   >
                     <View style={styles.iconCircle}>
                       <EnvelopeIcon
@@ -106,7 +111,7 @@ export const IconPicker: React.FC<IconPickerProps> = ({ visible, selectedIcon, s
             </View>
           )}
         />
-      </View>
+      </Animated.View>
     </Modal>
   );
 };
@@ -123,7 +128,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     maxHeight: '85%',
   },
   handle: { width: 36, height: 4, backgroundColor: colors.divider, borderRadius: 2, alignSelf: 'center', marginTop: SPACING.md, marginBottom: SPACING.xs },
-  title: { color: colors.white, fontSize: 17, fontWeight: '700', textAlign: 'center', paddingVertical: 14 },
+  title: { color: colors.white, fontSize: FONT_SIZE.title, fontWeight: '700', textAlign: 'center', paddingVertical: 14 },
   listContent: { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xl },
   sectionHeader: { color: colors.white, fontSize: FONT_SIZE.lg, fontWeight: '600', marginTop: SPACING.xxl, marginBottom: SPACING.lg },
   iconRow: { flexDirection: 'row', marginBottom: SPACING.sm },

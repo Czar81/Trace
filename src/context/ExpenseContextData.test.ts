@@ -1,7 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 const mockSchedule = jest.fn();
 const mockCancel = jest.fn();
 jest.mock('expo-notifications', () => ({
@@ -10,7 +6,7 @@ jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: jest.fn(),
 }));
 
-jest.mock('../../services/backup/importData', () => ({
+jest.mock('../services/backup/importData', () => ({
   pickAndImportBackup: jest.fn(),
 }));
 
@@ -18,10 +14,10 @@ import React from 'react';
 import { Alert, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-import { AppProvider, useAppData } from '../ExpenseContext';
-import { pickAndImportBackup, FullBackup } from '../../services/backup/importData';
-import { DEFAULT_SETTINGS } from '../../services/storage/storage';
-import { Envelope, RecurringTransactionTemplate } from '../../types';
+import { AppProvider, useAppData } from './ExpenseContext';
+import { pickAndImportBackup, FullBackup } from '../services/backup/importData';
+import { DEFAULT_SETTINGS } from '../services/storage/storage';
+import { Envelope, RecurringTransactionTemplate } from '../types';
 
 const mockedPick = pickAndImportBackup as jest.MockedFunction<typeof pickAndImportBackup>;
 
@@ -248,5 +244,25 @@ describe('deleteEnvelope', () => {
     expect(result.current.getEnvelopeBalance('a')).toBe(before);
     expect(result.current.transactions.map(t => t.id)).toEqual(['t1']);
     expect(result.current.recurringTemplates).toEqual([]);
+  });
+});
+
+describe('updateTransfer', () => {
+  it('saves notes and lets a transfer into a deleted envelope be edited without a destination', async () => {
+    await AsyncStorage.setItem('@trace_envelopes', JSON.stringify([envelope({ id: 'a' })]));
+    const date = new Date().toISOString();
+    await AsyncStorage.setItem('@trace_transactions', JSON.stringify([
+      { id: 't1', envelopeId: 'a', type: 'transfer', amount: 100, description: 'x', date, isArchived: false },
+    ]));
+
+    const { result } = await renderHook(() => useAppData(), { wrapper });
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+    let response: any;
+    await act(async () => { response = await result.current.updateTransfer('t1', { amount: 80, notes: 'arreglado' }); });
+
+    expect(response).toEqual({ success: true });
+    expect(result.current.transactions[0]).toMatchObject({ amount: 80, notes: 'arreglado', type: 'transfer' });
+    expect(result.current.transactions[0].toEnvelopeId).toBeUndefined();
   });
 });

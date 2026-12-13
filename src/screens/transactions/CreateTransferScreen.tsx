@@ -30,6 +30,8 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
   const { envelopeId, transaction } = route.params ?? {};
   const { envelopes, addTransfer, updateTransfer, getEnvelopeBalance, formatAmount } = useAppData();
   const isEditing = !!transaction;
+  /** Editing a transfer whose destination envelope was deleted: it may stay without one. */
+  const hasDeletedDestination = isEditing && !transaction?.toEnvelopeId;
 
   const [sourceId, setSourceId] = useState(transaction?.envelopeId ?? envelopeId ?? '');
   const [destinationId, setDestinationId] = useState(transaction?.toEnvelopeId ?? '');
@@ -60,7 +62,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
       setError(t('transfer.invalidAmount'));
       return;
     }
-    if (!sourceId || !destinationId) {
+    if (!sourceId || (!destinationId && !hasDeletedDestination)) {
       setError(t('transfer.selectBoth'));
       return;
     }
@@ -76,7 +78,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
     const result = isEditing
       ? await updateTransfer(transaction!.id, {
           envelopeId: sourceId,
-          toEnvelopeId: destinationId,
+          toEnvelopeId: destinationId || undefined,
           amount: parsedAmount,
           description: description.trim() || t('transfer.defaultDescription'),
           notes: notes.trim() || undefined,
@@ -100,13 +102,13 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
           <ArrowLeft color={colors.white} size={24} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{isEditing ? t('transfer.edit') : t('transfer.new')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <HelpButton title="help.createTransfer.title" body="help.createTransfer.body" />
-        <TouchableOpacity onPress={handleSave} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('common.save')}>
+        <TouchableOpacity onPress={handleSave} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('common.save')}>
             <Check color={colors.green} size={24} />
           </TouchableOpacity>
         </View>
@@ -134,7 +136,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
             options={destinationOptions}
             value={destinationId}
             onSelect={setDestinationId}
-            placeholder={sourceId ? t('transfer.destinationPlaceholder') : t('transfer.selectSourceFirst')}
+            placeholder={hasDeletedDestination ? t('common.deletedEnvelope') : sourceId ? t('transfer.destinationPlaceholder') : t('transfer.selectSourceFirst')}
           />
 
           <CurrencyInput
@@ -142,11 +144,11 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
             currency={source?.currency ?? 'CRC'}
             value={amountStr}
             onChangeText={setAmountStr}
-            style={{ fontSize: 30, color: colors.white }}
+            style={{ fontSize: FONT_SIZE.amount, color: colors.white }}
           />
 
           <Text style={styles.label}>{t('transfer.note')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('transfer.note')}
             style={styles.input}
             value={description}
             onChangeText={setDescription}
@@ -155,7 +157,7 @@ export const CreateTransferScreen = ({ route, navigation }: Props) => {
           />
 
           <Text style={styles.label}>{t('common.notes')}</Text>
-          <TextInput
+          <TextInput accessibilityLabel={t('common.notes')}
             style={[styles.input, { minHeight: 96 }]}
             value={notes}
             onChangeText={setNotes}

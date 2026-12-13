@@ -8,6 +8,10 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Search from 'lucide-react-native/icons/search';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import X from 'lucide-react-native/icons/x';
+import Download from 'lucide-react-native/icons/download';
+import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
+import { buildTransactionsCsv } from '../../domain/transactions/transactionsCsv';
+import { exportTransactionsCsv } from '../../services/backup/exportData';
 import { Dropdown } from '../../components/forms/Dropdown';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { DateField } from '../../components/forms/DateField';
@@ -36,6 +40,8 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
   const [minAmountStr, setMinAmountStr] = useState('');
   const [maxAmountStr, setMaxAmountStr] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const categoryOptions = [
     { label: t('search.allCategories'), value: '' },
@@ -73,6 +79,21 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
   const results = useMemo(() => (active ? filterTransactions(transactions, filters) : []), [active, transactions, filters]);
   const sections = useMemo(() => groupTransactionsByDay(results, locale), [results, locale]);
 
+  const handleExport = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await exportTransactionsCsv(
+        buildTransactionsCsv(results, { envelopes, categories, incomeCategories, paymentMethods, t })
+      );
+    } catch (e) {
+      console.error('Error exporting transactions:', e);
+      setExportFailed(true);
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const clearFilters = () => {
     setText('');
     setCategoryId('');
@@ -101,7 +122,7 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('a11y.back')}>
           <ArrowLeft color={colors.white} size={24} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('search.title')}</Text>
@@ -114,6 +135,7 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
           style={styles.searchInput}
           value={text}
           onChangeText={setText}
+          accessibilityLabel={t('search.title')}
           placeholder={t('search.placeholder')}
           placeholderTextColor={colors.secondaryText}
         />
@@ -168,6 +190,7 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
               style={[styles.amountInput, styles.filterHalf]}
               value={minAmountStr}
               onChangeText={setMinAmountStr}
+              accessibilityLabel={t('search.minAmount')}
               placeholder={t('search.minAmount')}
               placeholderTextColor={colors.secondaryText}
               keyboardType="numeric"
@@ -176,6 +199,7 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
               style={[styles.amountInput, styles.filterHalf]}
               value={maxAmountStr}
               onChangeText={setMaxAmountStr}
+              accessibilityLabel={t('search.maxAmount')}
               placeholder={t('search.maxAmount')}
               placeholderTextColor={colors.secondaryText}
               keyboardType="numeric"
@@ -185,9 +209,24 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
       )}
 
       {active && (
-        <TouchableOpacity onPress={clearFilters} style={styles.clearBtn}>
-          <Text style={styles.clearBtnText}>{t('search.clearFilters')}</Text>
-        </TouchableOpacity>
+        <View style={styles.actionsRow}>
+          <TouchableOpacity onPress={clearFilters} style={styles.clearBtn} accessibilityRole="button">
+            <Text style={styles.clearBtnText}>{t('search.clearFilters')}</Text>
+          </TouchableOpacity>
+          {results.length > 0 && (
+            <TouchableOpacity
+              onPress={handleExport}
+              disabled={exporting}
+              accessibilityState={{ disabled: exporting, busy: exporting }}
+              style={styles.exportBtn}
+              accessibilityRole="button"
+              accessibilityLabel={t('search.exportCsvLabel', { count: results.length })}
+            >
+              <Download color={colors.green} size={14} />
+              <Text style={styles.exportBtnText}>{t('search.exportCsv')}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       )}
 
       <SectionList
@@ -195,7 +234,7 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
         contentContainerStyle={styles.resultsList}
         sections={sections}
         keyExtractor={item => item.id}
-        renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{section.title}</Text>}
+        renderSectionHeader={({ section }) => <Text style={styles.sectionHeader} accessibilityRole="header">{section.title}</Text>}
         ListEmptyComponent={
           active ? (
             <EmptyState message={t('search.noResults')} />
@@ -221,6 +260,15 @@ export const SearchTransactionsScreen = ({ navigation }: Props) => {
         )}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
+      <ConfirmDialog
+        visible={exportFailed}
+        title={t('search.exportTitle')}
+        message={t('search.exportFailed')}
+        confirmLabel={t('common.accept')}
+        cancelLabel=""
+        onConfirm={() => setExportFailed(false)}
+        onCancel={() => setExportFailed(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -236,12 +284,19 @@ const TransactionResultRow: React.FC<{
   onPress: () => void;
 }> = ({ item, envelopeName, categoryName, paymentMethodName, currency, formatAmount, locale, onPress }) => {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const isTransfer = item.type === 'transfer';
   const color = isTransfer ? colors.blue : item.type === 'expense' ? colors.red : colors.green;
 
   return (
-    <TouchableOpacity style={styles.resultItem} onPress={onPress} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={styles.resultItem}
+      onPress={onPress}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.description}, ${t(isTransfer ? 'a11y.transfer' : item.type === 'expense' ? 'tx.expense' : 'tx.income')}, ${formatAmount(item.amount, currency)}, ${envelopeName}${!isTransfer ? `, ${categoryName}, ${paymentMethodName}` : ''}`}
+    >
       <View style={styles.resultLeft}>
         <Text style={styles.resultDesc}>{item.description}</Text>
         <Text style={styles.resultMeta}>
@@ -273,14 +328,17 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.green,
     alignItems: 'center', justifyContent: 'center', marginLeft: SPACING.xs, paddingHorizontal: SPACING.xs,
   },
-  filterBadgeText: { color: colors.bg, fontSize: 10, fontWeight: '700' },
+  filterBadgeText: { color: colors.onAccent, fontSize: FONT_SIZE.xs, fontWeight: '700' },
   filtersRow: { flexDirection: 'row', gap: 10, marginHorizontal: SPACING.xl, marginBottom: SPACING.md },
   filterHalf: { flex: 1 },
   amountInput: {
     backgroundColor: colors.cardBg, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 14,
     color: colors.white, fontSize: FONT_SIZE.md,
   },
-  clearBtn: { alignSelf: 'flex-start', marginHorizontal: SPACING.xl, marginBottom: SPACING.md },
+  actionsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: SPACING.xl, marginBottom: SPACING.xs },
+  clearBtn: { minHeight: 44, justifyContent: 'center' },
+  exportBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
+  exportBtnText: { color: colors.green, fontSize: FONT_SIZE.md, fontWeight: '600' },
   clearBtnText: { color: colors.green, fontSize: FONT_SIZE.md, fontWeight: '600' },
   resultsList: { paddingHorizontal: SPACING.xl, paddingBottom: 60 },
   sectionHeader: { color: colors.secondaryText, fontSize: FONT_SIZE.sm, fontWeight: '700', marginTop: SPACING.lg, marginBottom: 6 },
@@ -289,6 +347,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   resultDesc: { color: colors.white, fontSize: FONT_SIZE.base, fontWeight: '600', marginBottom: SPACING.xxs },
   resultMeta: { color: colors.secondaryText, fontSize: FONT_SIZE.xs, marginBottom: SPACING.xxs },
   resultDate: { color: colors.secondaryText, fontSize: FONT_SIZE.xs },
-  resultAmount: { fontSize: FONT_SIZE.base, fontWeight: '700' },
+  resultAmount: { fontSize: FONT_SIZE.base, fontWeight: '700', fontVariant: ['tabular-nums'] },
   separator: { height: 1, backgroundColor: colors.divider },
 });

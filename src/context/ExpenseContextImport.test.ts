@@ -1,18 +1,14 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
-jest.mock('../../services/backup/importData', () => ({
+jest.mock('../services/backup/importData', () => ({
   pickAndImportBackup: jest.fn(),
 }));
 
-import { setActiveLanguage } from '../../i18n';
+import { setActiveLanguage } from '../i18n';
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-import { pickAndImportBackup } from '../../services/backup/importData';
-import { AppProvider, useAppData } from '../ExpenseContext';
-import { DEFAULT_SETTINGS, DEFAULT_INCOME_CATEGORIES } from '../../services/storage/storage';
-import { FullBackup } from '../../services/backup/importData';
+import { pickAndImportBackup } from '../services/backup/importData';
+import { AppProvider, useAppData } from './ExpenseContext';
+import { DEFAULT_SETTINGS, DEFAULT_INCOME_CATEGORIES } from '../services/storage/storage';
+import { FullBackup } from '../services/backup/importData';
 
 const mockedPickAndImport = pickAndImportBackup as jest.MockedFunction<typeof pickAndImportBackup>;
 
