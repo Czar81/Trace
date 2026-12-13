@@ -6,6 +6,9 @@ export const KEYS = {
   transactions: '@trace_transactions',
   onboardingSeen: '@trace_onboarding_seen',
   language: '@trace_language',
+  settings: '@trace_settings',
+  categories: '@trace_categories',
+  recurring: '@trace_recurring_templates',
 } as const;
 
 export type SeedEnvelope = {
@@ -77,6 +80,12 @@ export async function seedApp(page: Page, seed: Seed) {
 export async function openMenuItem(page: Page, label: string) {
   await page.getByRole('button', { name: 'Más opciones' }).click();
   await page.getByRole('button', { name: label, exact: true }).click();
+}
+
+/** Reads what the app saved under a storage key (AsyncStorage on web is localStorage). */
+export async function readStorage<T = unknown>(page: Page, key: string): Promise<T | null> {
+  const raw = await page.evaluate(k => localStorage.getItem(k), key);
+  return raw == null ? null : (JSON.parse(raw) as T);
 }
 
 export const test = base;
