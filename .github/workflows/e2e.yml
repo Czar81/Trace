@@ -19,10 +19,20 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run e2e tests
+        id: e2e
+        continue-on-error: true
         run: npx playwright test
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: node e2e/summary.mjs
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 14
+      - name: Fail if e2e failed
+        if: ${{ steps.e2e.outcome == 'failure' }}
+        run: exit 1

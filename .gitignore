@@ -51,3 +51,4 @@ yarn-error.*
 /coverage
 /jest-results.json
 /tsc.log
+/e2e-results.json

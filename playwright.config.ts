@@ -12,7 +12,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
+  reporter: process.env.CI
+    ? [['github'], ['html', { open: 'never' }], ['json', { outputFile: 'e2e-results.json' }]]
+    : [['list'], ['json', { outputFile: 'e2e-results.json' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'es-CR',
