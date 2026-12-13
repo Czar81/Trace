@@ -1,10 +1,6 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SummaryCard } from './SummaryCard';
-import { AppProviders, makeEnvelope, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, makeEnvelope, seedStorage } from '../../test-utils';
 import { Currency, Envelope, EnvelopeType } from '../../types';
 import { daysUntilNextCutoff } from '../../domain/budget/summaryProgress';
 

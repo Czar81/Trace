@@ -1,4 +1,4 @@
-import { test, expect, seedApp, readStorage, KEYS } from './fixtures';
+import { test, expect, seedApp, readStorage, KEYS } from './support/fixtures';
 
 type StoredTransaction = { id: string; type: string; amount: number; description: string; envelopeId: string; toEnvelopeId?: string };
 

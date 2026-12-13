@@ -1,4 +1,4 @@
-import { test, expect, seedApp, openMenuItem, readStorage, KEYS } from './fixtures';
+import { test, expect, seedApp, openMenuItem, readStorage, KEYS } from './support/fixtures';
 
 test('switch the language to English and keep it after a reload', async ({ page }) => {
   await seedApp(page, {});

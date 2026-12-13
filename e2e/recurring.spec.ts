@@ -1,4 +1,4 @@
-import { test, expect, seedApp, openMenuItem, readStorage, KEYS } from './fixtures';
+import { test, expect, seedApp, openMenuItem, readStorage, KEYS } from './support/fixtures';
 
 type StoredTemplate = { envelopeId: string; amount: number; description: string; frequency: string; dayOfMonth: number; isActive: boolean };
 

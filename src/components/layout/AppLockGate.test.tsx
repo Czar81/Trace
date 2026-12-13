@@ -1,6 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
 jest.mock('expo-local-authentication', () => ({
   SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
   getEnrolledLevelAsync: jest.fn(),
@@ -12,7 +9,7 @@ import { AppState, AppStateStatus, Text } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AppLockGate } from './AppLockGate';
-import { AppProviders, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, seedStorage } from '../../test-utils';
 import { RELOCK_GRACE_MS } from '../../services/device/appLock';
 
 const auth = LocalAuthentication as jest.Mocked<typeof LocalAuthentication>;

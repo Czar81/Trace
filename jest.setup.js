@@ -1,3 +1,11 @@
+// Runs before every Jest test file (setupFiles in jest.config.js).
+// Mocks listed here apply to every test, so test files only mock what is specific to them.
+
+// AsyncStorage keeps data in memory, fresh for each test file. Seed it with seedStorage from src/test-utils.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
 // Native modules that cannot load under Jest. Screen and component tests need them stubbed.
 require('react-native-gesture-handler/jestSetup');
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));

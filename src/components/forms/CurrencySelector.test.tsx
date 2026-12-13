@@ -1,11 +1,7 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CurrencySelector } from './CurrencySelector';
-import { AppProviders, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, seedStorage } from '../../test-utils';
 import { Currency } from '../../types';
 
 const renderSelector = async (props: Partial<React.ComponentProps<typeof CurrencySelector>> = {}) => {

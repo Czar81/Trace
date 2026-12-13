@@ -1,11 +1,7 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 import React, { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Dropdown, DropdownOption } from './Dropdown';
-import { AppProviders, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, seedStorage } from '../../test-utils';
 
 const fruits: DropdownOption[] = [
   { label: 'Manzana', value: 'apple' },

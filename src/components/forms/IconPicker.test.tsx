@@ -1,6 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
 const mockLibrary = jest.fn();
 jest.mock('expo-image-picker', () => ({
   MediaTypeOptions: { Images: 'Images' },
@@ -10,7 +7,7 @@ jest.mock('expo-image-picker', () => ({
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { IconPicker } from './IconPicker';
-import { AppProviders, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, seedStorage } from '../../test-utils';
 
 const renderPicker = async (props: Partial<React.ComponentProps<typeof IconPicker>> = {}) => {
   const handlers = { onSelectIcon: jest.fn(), onSelectImage: jest.fn(), onClose: jest.fn() };

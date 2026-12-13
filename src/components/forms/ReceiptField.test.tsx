@@ -1,6 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
 jest.mock('expo-file-system/legacy', () => ({
   documentDirectory: 'file:///docs/',
   makeDirectoryAsync: jest.fn(async () => {}),
@@ -20,7 +17,7 @@ import React, { useState } from 'react';
 import { Alert } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ReceiptField } from './ReceiptField';
-import { AppProviders, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, seedStorage } from '../../test-utils';
 
 const Harness = ({ initial, onChange }: { initial: string[]; onChange: jest.Mock }) => {
   const [uris, setUris] = useState(initial);

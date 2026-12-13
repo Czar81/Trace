@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, seedApp, openMenuItem } from './fixtures';
+import { test, expect, seedApp, openMenuItem } from './support/fixtures';
 
 test('export the current month to CSV from Data and backups', async ({ page }) => {
   await seedApp(page, {

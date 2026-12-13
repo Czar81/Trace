@@ -1,6 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
 jest.mock('./notifications', () => ({
   cancelTemplateReminder: jest.fn(async (t: unknown) => t),
   cancelDebtReminder: jest.fn(async (e: unknown) => e),
