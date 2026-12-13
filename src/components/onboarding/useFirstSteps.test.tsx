@@ -1,11 +1,7 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useFirstSteps } from './useFirstSteps';
-import { AppProviders, KEYS, makeEnvelope, makeTransaction, readStored, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, KEYS, makeEnvelope, makeTransaction, readStored, seedStorage } from '../../test-utils';
 
 const renderFirstSteps = () => renderHook(() => useFirstSteps(), { wrapper: AppProviders });
 

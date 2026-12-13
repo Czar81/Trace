@@ -1,4 +1,4 @@
-import { test, expect, seedApp, openMenuItem } from './fixtures';
+import { test, expect, seedApp, openMenuItem } from './support/fixtures';
 
 test('reports open with seeded data', async ({ page }) => {
   await seedApp(page, {

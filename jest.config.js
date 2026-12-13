@@ -4,14 +4,10 @@ module.exports = {
   moduleNameMapper: {
     '^lucide-react-native/icons/.*$': '<rootDir>/src/test-utils/iconStub.js',
   },
-  // Playwright specs live in e2e/ and run with `npm run e2e`, not Jest.
-  testPathIgnorePatterns: ['/node_modules/', '/e2e/'],
+  // Unit and screen tests sit next to the file they test as *.test.ts(x).
+  // Playwright specs live in e2e/ as *.spec.ts and run with `npm run test:e2e`, not Jest.
+  testMatch: ['**/*.test.{ts,tsx}'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/'],
   // Only used with --coverage: measure every source file, not just the ones a test imports.
-  collectCoverageFrom: [
-    'src/**/*.{ts,tsx}',
-    '!src/**/*.test.{ts,tsx}',
-    '!src/**/__tests__/**',
-    '!src/test-utils/**',
-    '!src/**/*.d.ts',
-  ],
+  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.test.{ts,tsx}', '!src/test-utils/**', '!src/**/*.d.ts'],
 };

@@ -1,4 +1,4 @@
-import { test, expect, seedApp } from './fixtures';
+import { test, expect, seedApp } from './support/fixtures';
 
 const seed = {
   envelopes: [{ id: 'e1', name: 'Comida', limit: 100000 }],

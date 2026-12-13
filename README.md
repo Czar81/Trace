@@ -76,7 +76,10 @@ Scan the QR code with Expo Go (Android/iOS), or press `a` for an Android emulato
 | `npm start` | Start the Expo dev server |
 | `npm run android` / `npm run ios` / `npm run web` | Start on a specific platform |
 | `npm test` | Run the Jest test suite |
-| `npx tsc --noEmit` | Type check |
+| `npm run test:e2e` | Run the Playwright e2e tests against the web build |
+| `npm run typecheck` | Type check |
+
+How the tests are organized and how to write new ones: [TESTING.md](TESTING.md).
 
 ---
 

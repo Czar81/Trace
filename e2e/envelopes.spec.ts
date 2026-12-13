@@ -1,4 +1,4 @@
-import { test, expect, seedApp } from './fixtures';
+import { test, expect, seedApp } from './support/fixtures';
 
 test('create an expense envelope with a budget', async ({ page }) => {
   await seedApp(page, {});

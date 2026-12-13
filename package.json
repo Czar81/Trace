@@ -7,11 +7,15 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "jest",
     "postinstall": "patch-package",
-    "e2e": "playwright test",
-    "e2e:install": "playwright install --with-deps chromium",
-    "e2e:report": "playwright show-report"
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install --with-deps chromium",
+    "test:e2e:report": "playwright show-report",
+    "test:all": "jest && playwright test"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

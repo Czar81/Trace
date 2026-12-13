@@ -1,6 +1,3 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
 import { buildRestoredData } from './restoreBackup';
 import { EMPTY_DATA } from '../../services/storage/appData';
 import { Envelope, RecurringTransactionTemplate } from '../../types';

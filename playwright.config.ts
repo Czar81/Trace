@@ -9,6 +9,7 @@ const PORT = Number(process.env.E2E_PORT ?? 8081);
  */
 export default defineConfig({
   testDir: './e2e',
+  testMatch: '**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -27,8 +28,8 @@ export default defineConfig({
   ],
   webServer: {
     command: process.env.E2E_SKIP_BUILD
-      ? `node e2e/serve.mjs dist-web ${PORT}`
-      : `npx expo export --platform web --output-dir dist-web && node e2e/serve.mjs dist-web ${PORT}`,
+      ? `node e2e/support/serve.mjs dist-web ${PORT}`
+      : `npx expo export --platform web --output-dir dist-web && node e2e/support/serve.mjs dist-web ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

@@ -1,4 +1,4 @@
-import { test, expect, seedApp } from './fixtures';
+import { test, expect, seedApp } from './support/fixtures';
 
 test('first run shows the tutorial and skipping it lands on the envelopes', async ({ page }) => {
   await seedApp(page, { skipOnboarding: false });

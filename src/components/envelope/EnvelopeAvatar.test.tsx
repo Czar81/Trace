@@ -1,10 +1,6 @@
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
-
 import { render, screen, waitFor } from '@testing-library/react-native';
 import { EnvelopeAvatar } from './EnvelopeAvatar';
-import { AppProviders, seedStorage } from '../../test-utils/renderScreen';
+import { AppProviders, seedStorage } from '../../test-utils';
 
 const renderAvatar = async (props: Partial<React.ComponentProps<typeof EnvelopeAvatar>> = {}) => {
   await render(
