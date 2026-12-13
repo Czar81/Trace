@@ -25,7 +25,7 @@ test('create a monthly recurring expense and pause it', async ({ page }) => {
     expect.objectContaining({ envelopeId: 'e1', amount: 25000, description: 'Internet', frequency: 'monthly', dayOfMonth: 15, isActive: true }),
   ]);
 
-  await page.getByRole('button', { name: 'Pausar' }).click();
+  await page.getByRole('button', { name: 'Pausar', exact: true }).click();
   await expect(page.getByText('Pausado')).toBeVisible();
   saved = await readStorage<StoredTemplate[]>(page, KEYS.recurring);
   expect(saved?.[0].isActive).toBe(false);
