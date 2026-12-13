@@ -6,8 +6,10 @@ test('switch the language to English and keep it after a reload', async ({ page 
 
   await openMenuItem(page, 'Configuración');
   await page.getByRole('radio', { name: 'English' }).click();
-  await expect(page.getByRole('radio', { name: 'English' })).toBeChecked();
-  expect(await readStorage(page, KEYS.language)).toBe('en');
+  // react-native-web drops accessibilityState, so the radio has no aria-checked on web.
+  // Check that the screen switched to English and the choice was saved instead.
+  await expect(page.getByText('Language', { exact: true })).toBeVisible();
+  await expect.poll(() => readStorage(page, KEYS.language)).toBe('en');
 
   await page.reload();
   await expect(page.getByRole('button', { name: '+ Create Envelope' }).first()).toBeVisible();

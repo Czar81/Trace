@@ -16,7 +16,7 @@ test('search transactions by description', async ({ page }) => {
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
   await expect(page.getByText('Busca por descripción o usa los filtros para encontrar una transacción.')).toBeVisible();
 
-  await page.getByLabel('Buscar', { exact: true }).fill('almuerzo');
+  await page.getByRole('textbox', { name: 'Buscar' }).fill('almuerzo');
   await expect(page.getByRole('button', { name: /^Almuerzo oficina, Gasto/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Almuerzo feria, Gasto/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Supermercado, Gasto/ })).toHaveCount(0);
@@ -27,11 +27,11 @@ test('a search with no matches shows the empty state and can be cleared', async 
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
-  await page.getByLabel('Buscar', { exact: true }).fill('zzz');
+  await page.getByRole('textbox', { name: 'Buscar' }).fill('zzz');
   await expect(page.getByText('No se encontraron transacciones.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Borrar búsqueda' }).click();
-  await expect(page.getByLabel('Buscar', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Buscar' })).toHaveValue('');
   await expect(page.getByText('Busca por descripción o usa los filtros para encontrar una transacción.')).toBeVisible();
 });
 
@@ -40,7 +40,7 @@ test('open a search result to edit it', async ({ page }) => {
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
-  await page.getByLabel('Buscar', { exact: true }).fill('super');
+  await page.getByRole('textbox', { name: 'Buscar' }).fill('super');
   await page.getByRole('button', { name: /^Supermercado, Gasto/ }).click();
   await expect(page.getByLabel('Descripción', { exact: true })).toHaveValue('Supermercado');
 });
