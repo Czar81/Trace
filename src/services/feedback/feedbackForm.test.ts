@@ -1,6 +1,6 @@
 import {
-  buildFeedbackBody, isFeedbackConfigured, isValidFeedbackEmail,
-  FEEDBACK_KINDS, FEEDBACK_SCREENS, FORM_KIND_LABELS, FORM_SCREEN_LABELS, FeedbackInput,
+  buildFeedbackBody, isFeedbackConfigured, isValidFeedbackEmail, getAppVersion, getDeviceDescription, submitFeedback,
+  FEEDBACK_KINDS, FEEDBACK_SCREENS, FEEDBACK_FORM_POST_URL, FORM_KIND_LABELS, FORM_SCREEN_LABELS, FeedbackInput,
 } from './feedbackForm';
 
 const IDS = {
@@ -54,5 +54,73 @@ describe('isValidFeedbackEmail', () => {
     expect(isValidFeedbackEmail('')).toBe(true);
     expect(isValidFeedbackEmail('a@b.co')).toBe(true);
     expect(isValidFeedbackEmail('nope')).toBe(false);
+  });
+});
+
+describe('app and device description', () => {
+  const { Platform } = require('react-native');
+
+  it('reads the app version from the Expo config', () => {
+    const versionWith = (expoConfig: unknown) => {
+      let version = '';
+      jest.isolateModules(() => {
+        jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoConfig } }));
+        version = require('./feedbackForm').getAppVersion();
+      });
+      jest.dontMock('expo-constants');
+      return version;
+    };
+    expect(versionWith({ version: '9.9.9' })).toBe('9.9.9');
+    expect(versionWith(undefined)).toBe('');
+    expect(typeof getAppVersion()).toBe('string');
+  });
+
+  it('describes the device model and OS, or only the OS without a model', () => {
+    const saved = Object.getOwnPropertyDescriptor(Platform, 'constants');
+    try {
+      Object.defineProperty(Platform, 'constants', { value: { Brand: 'Google', Model: 'Pixel 7', Release: '14' }, configurable: true });
+      expect(getDeviceDescription()).toBe(`Google Pixel 7, ${Platform.OS} 14`);
+      Object.defineProperty(Platform, 'constants', { value: {}, configurable: true });
+      expect(getDeviceDescription()).toBe(`${Platform.OS} ${Platform.Version}`);
+    } finally {
+      Object.defineProperty(Platform, 'constants', saved!);
+    }
+  });
+});
+
+describe('submitFeedback', () => {
+  const g = globalThis as any;
+  let savedFetch: unknown;
+  beforeEach(() => { savedFetch = g.fetch; });
+  afterEach(() => { g.fetch = savedFetch; });
+
+  it('posts the form-encoded answers and accepts any non-error response', async () => {
+    g.fetch = jest.fn().mockResolvedValue({ status: 302 });
+    await expect(submitFeedback(input)).resolves.toBe(true);
+    const [url, options] = g.fetch.mock.calls[0];
+    expect(url).toBe(FEEDBACK_FORM_POST_URL);
+    expect(options).toMatchObject({ method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    expect(options.body).toBe(buildFeedbackBody(input));
+    expect(options.signal).toBeDefined();
+  });
+
+  it('fails on an error status or a network error', async () => {
+    g.fetch = jest.fn().mockResolvedValue({ status: 400 });
+    await expect(submitFeedback(input)).resolves.toBe(false);
+    g.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+    await expect(submitFeedback(input)).resolves.toBe(false);
+  });
+
+  it('aborts a request that takes too long', async () => {
+    jest.useFakeTimers();
+    try {
+      g.fetch = jest.fn((_url: string, { signal }: { signal: AbortSignal }) =>
+        new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))));
+      const result = submitFeedback(input);
+      jest.advanceTimersByTime(15000);
+      await expect(result).resolves.toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
