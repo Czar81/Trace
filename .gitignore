@@ -41,3 +41,8 @@ yarn-error.*
 /android
 
 /openspec/changes
+
+# Test reports
+/coverage
+/jest-results.json
+/tsc.log

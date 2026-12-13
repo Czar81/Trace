@@ -14,7 +14,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+
       - name: Type check
-        run: npx tsc --noEmit
+        id: typecheck
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx tsc --noEmit --pretty false 2>&1 | tee tsc.log
+
       - name: Tests
-        run: npx jest --ci
+        id: tests
+        continue-on-error: true
+        run: >
+          npx jest --ci
+          --reporters=default --reporters=github-actions
+          --json --outputFile=jest-results.json
+          --coverage --coverageReporters=json-summary --coverageReporters=text-summary
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        env:
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+        run: node .github/scripts/ci-summary.mjs
+
+      - name: Fail if a check failed
+        if: ${{ steps.typecheck.outcome == 'failure' || steps.tests.outcome == 'failure' }}
+        run: |
+          echo "Type check: ${{ steps.typecheck.outcome }}"
+          echo "Tests: ${{ steps.tests.outcome }}"
+          exit 1
